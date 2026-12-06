@@ -73,10 +73,10 @@ export function Navbar() {
           <Image
             src={logoIcon}
             alt="Elimi Logo"
-            width={109}
-            height={39}
-            className="h-8 w-auto object-contain"
-            style={{ width: "auto" }}
+            width={120}
+            height={68}
+            className="h-auto w-auto object-contain"
+            style={{ width: "auto", height: "auto" }}
             priority
             loading="eager"
           />

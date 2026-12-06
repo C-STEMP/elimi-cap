@@ -94,7 +94,7 @@ export function Footer() {
               </h4>
               <ul className="mt-4 space-y-3 text-sm text-white/70">
                 <li>
-                  <Link href="#contact" className="hover:text-white transition-colors">
+                  <Link href="/terms-of-service" className="hover:text-white transition-colors">
                     Terms Of Use
                   </Link>
                 </li>
@@ -104,7 +104,7 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="#contact" className="hover:text-white transition-colors">
+                  <Link href="/terms-of-service" className="hover:text-white transition-colors">
                     Terms &amp; Conditions
                   </Link>
                 </li>

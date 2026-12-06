@@ -122,9 +122,15 @@ export const WorkExperienceDocumentSection: React.FC<
                 {item.hasLinks ? (
                   <>
                     I agree to the ELIMI{" "}
-                    <span className="text-[#A31D38] font-semibold cursor-pointer hover:underline">
+                    <a
+                      href="/terms-of-service"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-[#A31D38] font-semibold cursor-pointer hover:underline"
+                    >
                       Terms &amp; Conditions
-                    </span>{" "}
+                    </a>{" "}
                     and{" "}
                     <a
                       href="/privacy-policy"
