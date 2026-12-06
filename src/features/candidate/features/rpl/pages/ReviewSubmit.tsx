@@ -682,9 +682,15 @@ export const RPLReviewSubmit: React.FC<RPLReviewSubmitProps> = ({
               className="text-sm xl:text-base text-neutral-primary font-medium leading-6"
             >
               I agree to the ELIMI{" "}
-              <span className="font-bold text-primary">
+              <a
+                href="/terms-of-service"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="font-bold text-primary hover:underline"
+              >
                 Terms &amp; Conditions
-              </span>{" "}
+              </a>{" "}
               and{" "}
               <a
                 href="/privacy-policy"

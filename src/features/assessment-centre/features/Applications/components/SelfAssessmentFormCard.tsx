@@ -135,13 +135,36 @@ export const SelfAssessmentFormCard: React.FC<Props> = ({
               ["1", "I confirm that the information provided is true and accurate."],
               ["2", "I understand that submitting this application does not guarantee certification."],
               ["3", "I understand that I must provide sufficient evidence to demonstrate my competence."],
-              ["4", "I agree to the ELIMI Terms & Conditions and Privacy Policy."],
             ].map(([num, text]) => (
               <label key={num} className="flex items-center gap-2.5">
                 <input type="checkbox" checked={Boolean(declarationData.declarations?.[num] ?? declarationData.allConfirmed ?? true)} readOnly className="w-4 h-4 accent-primary rounded" />
                 <span className="font-medium">{text}</span>
               </label>
             ))}
+            <label className="flex items-center gap-2.5">
+              <input type="checkbox" checked={Boolean(declarationData.declarations?.["4"] ?? declarationData.allConfirmed ?? true)} readOnly className="w-4 h-4 accent-primary rounded" />
+              <span className="font-medium">
+                I agree to the ELIMI{" "}
+                <a
+                  href="/terms-of-service"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary font-bold hover:underline"
+                >
+                  Terms &amp; Conditions
+                </a>{" "}
+                and{" "}
+                <a
+                  href="/privacy-policy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary font-bold hover:underline"
+                >
+                  Privacy Policy
+                </a>
+                .
+              </span>
+            </label>
           </div>
         </div>
       </div>

@@ -207,9 +207,15 @@ export const Step4Declaration: React.FC<Step4Props> = ({
           </div>
           <span className="text-sm xl:text-base text-neutral-primary font-medium leading-6">
             I agree to the ELIMI{" "}
-            <span className="text-primary font-bold underline cursor-pointer">
-              Terms & Conditions
-            </span>{" "}
+            <a
+              href="/terms-of-service"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="text-primary font-bold underline cursor-pointer"
+            >
+              Terms &amp; Conditions
+            </a>{" "}
             and{" "}
             <a
               href="/privacy-policy"
