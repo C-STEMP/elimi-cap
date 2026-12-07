@@ -8,7 +8,7 @@ import { Button } from "@/src/components/ui/button";
 import { Select } from "@/src/components/ui/select";
 import { ApplyJobModal } from "./ApplyJobModal";
 import { useGetAssessorMarketplace } from "../hooks";
-import type { JobPosting } from "../api";
+import type { AssessorJobPosting } from "../api";
 
 export interface AssessorJobRecord {
   id: string;
@@ -21,11 +21,11 @@ export interface AssessorJobRecord {
   requirements: string[];
 }
 
-function mapJobPostingToRecord(job: JobPosting): AssessorJobRecord {
+function mapJobPostingToRecord(job: AssessorJobPosting): AssessorJobRecord {
   const tradeTitle = job.trade?.name || job.tradeId || "Trade";
   return {
     id: job.id,
-    company: "Assessment Centre",
+    company: job.centreName || "Assessment Centre",
     title: job.title,
     trade: tradeTitle,
     duration: job.duration ?? "N/A",

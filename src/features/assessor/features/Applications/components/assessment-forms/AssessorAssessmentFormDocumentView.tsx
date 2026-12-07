@@ -30,6 +30,8 @@ import {
   useGetUnitsByTrade,
 } from "@/src/features/shared/reference/hooks";
 import { useResolveAssets } from "@/src/features/shared/storage/hooks";
+import { cleanPerformanceCriteriaText } from "@/src/lib/utils/criteriaText";
+import { formatPhoneNumber } from "@/src/lib/utils/phone";
 import { useAppSelector } from "@/src/store/hooks";
 import Image from "next/image";
 import React, { useMemo, useState } from "react";
@@ -156,10 +158,11 @@ function transformScopedUnitToMappingUnit(su: Unit): AssessmentMappingUnit {
         typeof pc === "object" && pc?.code
           ? pc.code
           : `${loIdx + 1}.${pcIdx + 1}`;
-      const text =
+      const text = cleanPerformanceCriteriaText(
         typeof pc === "string"
           ? pc
-          : pc?.text || pc?.title || pc?.description || "";
+          : pc?.text || pc?.title || pc?.description || "",
+      );
       const evidenceTypes =
         Array.isArray(pc?.evidenceTypes) && pc.evidenceTypes.length > 0
           ? pc.evidenceTypes
@@ -177,8 +180,8 @@ function transformScopedUnitToMappingUnit(su: Unit): AssessmentMappingUnit {
 
     return {
       code: lo?.code || `LO ${loIdx + 1}`,
-      text: lo?.text || lo?.title || "Core Learning Objective",
-      title: lo?.title || lo?.text || "Core Learning Objective",
+      text: cleanPerformanceCriteriaText(lo?.text || lo?.title) || "Core Learning Objective",
+      title: cleanPerformanceCriteriaText(lo?.title || lo?.text) || "Core Learning Objective",
       performanceCriteria:
         performanceCriteria.length > 0
           ? performanceCriteria
@@ -186,11 +189,9 @@ function transformScopedUnitToMappingUnit(su: Unit): AssessmentMappingUnit {
               {
                 code: `${loIdx + 1}.1`,
                 text:
-                  typeof lo === "string"
-                    ? lo
-                    : lo?.text ||
-                      lo?.title ||
-                      "Demonstrate competency criteria to standard",
+                  cleanPerformanceCriteriaText(
+                    typeof lo === "string" ? lo : lo?.text || lo?.title,
+                  ) || "Demonstrate competency criteria to standard",
                 evidenceTypes: su.assessmentMethods || ["DO", "WT"],
               },
             ],
@@ -872,9 +873,7 @@ export const AssessorAssessmentFormDocumentView: React.FC<
                     Phone Number:
                   </span>
                   <span className="font-medium text-neutral-primary">
-                    {typeof pd.phoneNumber === "object"
-                      ? `${pd.phoneNumber.countryCode || ""} ${pd.phoneNumber.number || ""}`.trim()
-                      : pd.phoneNumber || pd.phone}
+                    {formatPhoneNumber(pd.phoneNumber || pd.phone) || "—"}
                   </span>
                 </div>
               )}
@@ -1239,6 +1238,7 @@ export const AssessorAssessmentFormDocumentView: React.FC<
         <CandidateInterviewFormModal
           isOpen={isCandidateSignModalOpen}
           onClose={() => setIsCandidateSignModalOpen(false)}
+          onSigned={onBack}
           applicationId={applicationId}
           formType={FORM_BACKEND_MAP[formId] || "records"}
           formTitle={meta.title}
@@ -1655,7 +1655,7 @@ function renderFormContent(
                                                   `${loIdx + 1}.${pcIdx + 1}`}
                                               </td>
                                               <td className="p-2.5 text-neutral-primary font-medium">
-                                                {pc.text || "—"}
+                                                {cleanPerformanceCriteriaText(pc.text) || "—"}
                                               </td>
                                               <td className="p-2.5">
                                                 {Array.isArray(

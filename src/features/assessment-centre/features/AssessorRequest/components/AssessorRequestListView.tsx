@@ -348,8 +348,8 @@ export const AssessorRequestListView: React.FC<
                     <td className="p-3.5 text-neutral-secondary">
                       {item.role}
                     </td>
-                    <td className="p-3.5">
-                      <span className="bg-[#FEF3C7] text-[#D97706] font-semibold px-3 py-1 rounded-full text-xs inline-block">
+                    <td className="p-3.5 whitespace-nowrap">
+                      <span className="bg-[#FEF3C7] text-[#D97706] font-semibold px-3 py-1 rounded-full text-xs inline-block whitespace-nowrap">
                         Pending
                       </span>
                     </td>

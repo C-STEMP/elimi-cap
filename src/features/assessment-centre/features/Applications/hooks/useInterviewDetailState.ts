@@ -8,18 +8,22 @@ import {
   useGetCentrePanels,
   useGetCentreStaff,
   useGetCentreProfile,
+  useScheduleCentreInterviewFromTemplate,
 } from "@/src/features/shared/centre/hooks";
 import { useGetAllTrades } from "@/src/features/shared/reference/hooks";
 import { type InterviewRowData } from "../components/ViewInterviewDetailModal";
 
 export function useInterviewDetailState(interview: InterviewRowData) {
-  const { data: applications = [] } = useGetApplications();
+  const { data: schedulableApplications = [] } = useGetApplications({
+    interviewSchedulable: true,
+  });
   const { data: interviewDetail } = useGetCentreInterviewDetail(interview.id);
   const { data: bookings = [] } = useGetCentreInterviewBookings();
   const { data: panels = [] } = useGetCentrePanels();
   const { data: staff = [] } = useGetCentreStaff();
   const { data: centreProfile } = useGetCentreProfile();
   const { data: availableTrades = [] } = useGetAllTrades();
+  const scheduleFromTemplateMutation = useScheduleCentreInterviewFromTemplate();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTrade, setSelectedTrade] = useState<string>("All");
@@ -27,6 +31,7 @@ export function useInterviewDetailState(interview: InterviewRowData) {
   const [selectedStage, setSelectedStage] = useState<string>("All");
   const [viewMode, setViewMode] = useState<"list" | "grid">("list");
   const [selectedCandidateIds, setSelectedCandidateIds] = useState<string[]>([]);
+  const [candidateToAddId, setCandidateToAddId] = useState<string>("");
 
   const resolvedPanel = useMemo(() => {
     if (interviewDetail?.panel) return interviewDetail.panel;
@@ -77,71 +82,121 @@ export function useInterviewDetailState(interview: InterviewRowData) {
     };
   }, [resolvedPanel, interview.internalVerifier, staff]);
 
+  const interviewBookings = useMemo(
+    () =>
+      bookings.filter(
+        (b) => b.centreInterviewId === interview.id && b.status !== "cancelled",
+      ),
+    [bookings, interview.id],
+  );
+
   const candidatesList = useMemo(() => {
-    const interviewBookings = bookings.filter((b) => b.centreInterviewId === interview.id);
-    if (interviewBookings.length > 0) {
-      return interviewBookings.map((b) => {
-        const candidateName =
-          b.candidate?.name ||
-          `${(b.candidate as any)?.firstName || ""} ${(b.candidate as any)?.lastName || ""}`.trim() ||
-          "Candidate";
-        const trade = b.application?.trade?.name || b.application?.type || "General Trade";
-        const stage =
-          b.application?.currentStageKey === "interview"
-            ? "Interview Stage"
-            : b.application?.currentStageKey === "folder_arrangement"
-              ? "Folder Arrangement"
-              : b.application?.currentStageKey
-                ? b.application.currentStageKey.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())
-                : "Interview Stage";
-        const dateObj = b.scheduledAt ? new Date(b.scheduledAt) : new Date();
-        return {
-          id: b.application?.id || b.id,
-          candidateName,
-          trade,
-          assessmentType: b.application?.type?.toUpperCase() || "RPL",
-          stage,
-          interviewDate: dateObj.toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" }),
-          interviewTime: dateObj.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
-        };
-      });
-    }
-
-    if (applications && applications.length > 0) {
-      return applications.map((app: any, idx: number) => {
-        const raw = app as any;
-        const candidateName =
-          raw.candidate?.name ||
-          `${raw.candidate?.firstName || ""} ${raw.candidate?.lastName || ""}`.trim() ||
-          "Candidate";
-        const trade = raw.trade?.name || (typeof raw.trade === "string" ? raw.trade : null) || app.type || "General Trade";
-        const stage =
-          raw.currentStageKey === "folder_arrangement"
+    return interviewBookings.map((b) => {
+      const candidateName =
+        b.candidate?.name ||
+        `${(b.candidate as any)?.firstName || ""} ${(b.candidate as any)?.lastName || ""}`.trim() ||
+        "Candidate";
+      const trade = b.application?.trade?.name || b.application?.type || "General Trade";
+      const stage =
+        b.application?.currentStageKey === "interview"
+          ? "Interview Stage"
+          : b.application?.currentStageKey === "folder_arrangement"
             ? "Folder Arrangement"
-            : raw.currentStageKey === "interview"
-              ? "Interview Stage"
-              : raw.currentStageKey
-                ? raw.currentStageKey.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())
-                : "Interview Stage";
-        const baseDate = interviewDetail?.scheduledAt || interview.scheduledAt;
-        const interviewDate = baseDate
-          ? new Date(baseDate).toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" })
-          : "—";
-        const hour = 12 + (idx % 4);
+            : b.application?.currentStageKey
+              ? b.application.currentStageKey.replace(/_/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())
+              : "Interview Stage";
+      const dateObj = b.scheduledAt ? new Date(b.scheduledAt) : new Date();
+      return {
+        id: b.application?.id || b.id,
+        candidateName,
+        trade,
+        assessmentType: b.application?.type?.toUpperCase() || "RPL",
+        stage,
+        interviewDate: dateObj.toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" }),
+        interviewTime: dateObj.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
+      };
+    });
+  }, [interviewBookings]);
+
+  const alreadyBookedAppIds = useMemo(() => {
+    const ids = new Set<string>();
+    bookings.forEach((b) => {
+      if (b.status === "cancelled") return;
+      const appId = b.application?.id || (b as unknown as { applicationId?: string }).applicationId;
+      if (appId) ids.add(appId);
+    });
+    return ids;
+  }, [bookings]);
+
+  const canAddCandidates = Boolean(
+    (interviewDetail?.panelId || interview.panelId || resolvedPanel?.id) &&
+      (interviewDetail?.scheduledAt || interview.scheduledAt),
+  );
+
+  // Backed directly by GET /applications?interviewSchedulable=true (RPL in-progress
+  // at folder_arrangement or interview with no seated sitting).
+  const eligibleToAddOptions = useMemo(() => {
+    return schedulableApplications
+      .filter((app) => !alreadyBookedAppIds.has(app.id))
+      .map((app) => {
+        const rec = app as unknown as {
+          id: string;
+          candidate?: { name?: string; firstName?: string; lastName?: string };
+          trade?: { name?: string } | string;
+        };
+        const name =
+          rec.candidate?.name ||
+          `${rec.candidate?.firstName || ""} ${rec.candidate?.lastName || ""}`.trim() ||
+          "Candidate";
+        const tradeName =
+          (typeof rec.trade === "object" ? rec.trade?.name : rec.trade) ||
+          "General";
         return {
-          id: app.id,
-          candidateName,
-          trade,
-          assessmentType: app.type?.toUpperCase() || "RPL",
-          stage,
-          interviewDate,
-          interviewTime: `${hour > 12 ? hour - 12 : hour}:00pm`,
+          label: `${name} — ${tradeName}`,
+          value: rec.id,
         };
       });
-    }
+  }, [schedulableApplications, alreadyBookedAppIds]);
 
-    return [];
-  }, [bookings, applications, interview, interviewDetail]);
+  const handleAddCandidateToInterview = async () => {
+    if (!candidateToAddId || !canAddCandidates) return;
+    const templateScheduledAt =
+      interviewDetail?.scheduledAt || interview.scheduledAt || undefined;
+    const rawMode = (interviewDetail?.mode || interview.mode || "").toLowerCase();
+    const isOnlineMode = rawMode === "online" || rawMode === "virtual";
+    const resolvedLocation =
+      interviewDetail?.location ||
+      (interviewDetail?.useCentreAddress
+        ? centreProfile?.formattedAddress || centreProfile?.address?.address
+        : undefined) ||
+      undefined;
+    const resolvedLink = interviewDetail?.link || interview.link || undefined;
+    try {
+      await scheduleFromTemplateMutation.mutateAsync({
+        templateId: interview.id,
+        payload: {
+          applicationId: candidateToAddId,
+          ...(templateScheduledAt ? { scheduledAt: templateScheduledAt } : {}),
+          ...(rawMode
+            ? {
+                mode: isOnlineMode ? "online" : "physical",
+                ...(isOnlineMode
+                  ? { ...(resolvedLink ? { link: resolvedLink } : {}) }
+                  : {
+                      ...(resolvedLocation ? { location: resolvedLocation } : {}),
+                      useCentreAddress: Boolean(
+                        interviewDetail?.useCentreAddress ?? interview.useCentreAddress,
+                      ),
+                    }),
+              }
+            : {}),
+        },
+      });
+      setCandidateToAddId("");
+    } catch {
+      // handled by mutation hook
+    }
+  };
 
   const tradeOptions = useMemo(() => {
     const set = new Set<string>();
@@ -203,5 +258,11 @@ export function useInterviewDetailState(interview: InterviewRowData) {
     filteredCandidates,
     toggleSelectAll,
     toggleSelectRow,
+    candidateToAddId,
+    setCandidateToAddId,
+    canAddCandidates,
+    eligibleToAddOptions,
+    handleAddCandidateToInterview,
+    isAddingCandidate: scheduleFromTemplateMutation.isPending,
   };
 }

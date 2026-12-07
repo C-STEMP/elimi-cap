@@ -21,6 +21,7 @@ import {
   formatToIsoDate,
 } from "@/src/lib/validation";
 import { useCountryStateCity } from "@/src/lib/hooks/useCountryStateCity";
+import { toApiPhoneNumber, toPhoneInputValue } from "@/src/lib/utils/phone";
 import { useOnboarding } from "@/src/features/candidate/features/Onboarding/hooks";
 import { useGetMeProfile } from "@/src/features/shared/account/hooks";
 
@@ -113,7 +114,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({
         nationality: pd?.nationality || savedPersonalInfo.nationality || "",
         email: hydratedEmail,
         phoneNumber:
-          ci?.phoneNumber?.number || savedPersonalInfo.phoneNumber || "",
+          toPhoneInputValue(ci?.phoneNumber) || savedPersonalInfo.phoneNumber || "",
         country: ra?.country || savedPersonalInfo.country || "Nigeria",
         state: ra?.state || savedPersonalInfo.state || "",
         lga: ra?.lga || savedPersonalInfo.lga || "",
@@ -409,10 +410,7 @@ export const PersonalInfo: React.FC<PersonalInfoProps> = ({
         },
         contactInformation: {
           emailAddress: form.email || authUser?.email || "",
-          phoneNumber: {
-            countryCode: resolvedCountryCode ? `+${resolvedCountryCode}` : "+234",
-            number: form.phoneNumber,
-          },
+          phoneNumber: toApiPhoneNumber(form.phoneNumber),
         },
         residentialAddress: {
           country: form.country,

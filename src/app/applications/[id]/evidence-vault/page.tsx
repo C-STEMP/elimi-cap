@@ -50,7 +50,7 @@ export default function EvidenceVaultRoute() {
   if (isAssessor) {
     return (
       <div className="w-full min-h-screen flex items-center justify-center bg-[#f8f9fb]">
-        <Loader tip="Loading evidence vault..." />
+        <Loader tip="Loading evidence..." />
       </div>
     );
   }

@@ -15,6 +15,7 @@ import {
   FiBell,
   FiCheck,
   FiChevronLeft,
+  FiChevronRight,
   FiClipboard,
   FiFlag,
   FiLogOut,
@@ -454,14 +455,14 @@ export const AssessorHeaderBanner: React.FC<AssessorHeaderBannerProps> = ({
                     >
                       Applications
                     </span>
-                    <span>&gt;</span>
+                    <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
                     <span
                       onClick={onBackFromIqamTool || onBackFromApplication}
                       className="hover:underline cursor-pointer"
                     >
                       {selectedApplicationName}
                     </span>
-                    <span>&gt;</span>
+                    <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
                     <span className="font-semibold text-white break-words">
                       {activeIqamBreadcrumb || activeIqamToolTitle}
                     </span>
@@ -491,7 +492,7 @@ export const AssessorHeaderBanner: React.FC<AssessorHeaderBannerProps> = ({
                       {isNsqApplication && nsqSubViewTitle
                         ? nsqSubViewTitle
                         : applicationSubView === "evidence_vault"
-                          ? "Evidence Vault"
+                          ? "View Evidence"
                           : applicationSubView === "application_form"
                             ? "Application Form"
                             : applicationSubView === "self_assessment_form"
@@ -506,7 +507,7 @@ export const AssessorHeaderBanner: React.FC<AssessorHeaderBannerProps> = ({
                     >
                       Applications
                     </span>
-                    <span>&gt;</span>
+                    <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
                     <span
                       onClick={
                         (isNsqApplication && nsqSubViewTitle) ||
@@ -525,7 +526,7 @@ export const AssessorHeaderBanner: React.FC<AssessorHeaderBannerProps> = ({
                     </span>
                     {isNsqApplication && nsqSubViewTitle && (
                       <>
-                        <span>&gt;</span>
+                        <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
                         <span className="font-semibold text-white">
                           {nsqSubViewTitle}
                         </span>
@@ -533,10 +534,10 @@ export const AssessorHeaderBanner: React.FC<AssessorHeaderBannerProps> = ({
                     )}
                     {!isNsqApplication && applicationSubView !== "stages" && (
                       <>
-                        <span>&gt;</span>
+                        <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
                         <span className="font-semibold text-white">
                           {applicationSubView === "evidence_vault"
-                            ? "Evidence Vault"
+                            ? "View Evidence"
                             : applicationSubView === "self_assessment_form"
                               ? "Self-Assessment Form"
                               : "Application Form"}
@@ -617,7 +618,7 @@ export const AssessorHeaderBanner: React.FC<AssessorHeaderBannerProps> = ({
                 >
                   Centres
                 </span>
-                <span>&gt;</span>
+                <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
                 <span className="font-semibold text-white">
                   {selectedCentreName}
                 </span>
@@ -693,7 +694,7 @@ export const AssessorHeaderBanner: React.FC<AssessorHeaderBannerProps> = ({
                   >
                     IQAM Tools
                   </span>
-                  <span>&gt;</span>
+                  <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
                   <span className="font-semibold text-white">
                     {activeIqamBreadcrumb || activeIqamToolTitle}
                   </span>
@@ -735,7 +736,7 @@ export const AssessorHeaderBanner: React.FC<AssessorHeaderBannerProps> = ({
                 >
                   Job Board
                 </span>
-                <span>&gt;</span>
+                <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
                 <span className="font-semibold text-white">
                   {selectedJobTitle}
                 </span>

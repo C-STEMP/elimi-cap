@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { type InterviewRowData } from "./ViewInterviewDetailModal";
+import { EditInterviewModal } from "./EditInterviewModal";
 import { useInterviewDetailState } from "../hooks/useInterviewDetailState";
 import { SittingMetadataCard } from "./SittingMetadataCard";
 import { SittingAssessorsRow } from "./SittingAssessorsRow";
@@ -18,6 +19,7 @@ export const InterviewDetailView: React.FC<Props> = ({
   onSelectCandidate,
 }) => {
   const s = useInterviewDetailState(interview);
+  const [isEditOpen, setIsEditOpen] = useState(false);
 
   return (
     <div className="w-full flex flex-col gap-6 select-text">
@@ -25,6 +27,13 @@ export const InterviewDetailView: React.FC<Props> = ({
         interview={interview}
         interviewDetail={s.interviewDetail}
         centreProfile={s.centreProfile}
+        onEdit={() => setIsEditOpen(true)}
+        candidateToAddId={s.candidateToAddId}
+        onCandidateToAddChange={s.setCandidateToAddId}
+        canAddCandidates={s.canAddCandidates}
+        eligibleToAddOptions={s.eligibleToAddOptions}
+        onAddCandidate={s.handleAddCandidateToInterview}
+        isAddingCandidate={s.isAddingCandidate}
       />
 
       <SittingAssessorsRow
@@ -51,6 +60,12 @@ export const InterviewDetailView: React.FC<Props> = ({
         toggleSelectAll={s.toggleSelectAll}
         toggleSelectRow={s.toggleSelectRow}
         onSelectCandidate={onSelectCandidate}
+      />
+
+      <EditInterviewModal
+        isOpen={isEditOpen}
+        interview={interview}
+        onClose={() => setIsEditOpen(false)}
       />
     </div>
   );

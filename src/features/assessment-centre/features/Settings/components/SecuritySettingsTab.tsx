@@ -5,6 +5,7 @@ import Image from "next/image";
 import { FiCheckCircle, FiEye, FiSave } from "react-icons/fi";
 import { Button } from "@/src/components/ui/button";
 import { useToast } from "@/src/components/ui/toast";
+import { useChangePassword } from "@/src/features/shared/authentication/hooks";
 import { ASSETS_URL } from "@/assets";
 
 interface SecuritySettingsTabProps {
@@ -31,6 +32,45 @@ export const SecuritySettingsTab: React.FC<SecuritySettingsTabProps> = ({
   showConfirmPassword, setShowConfirmPassword,
 }) => {
   const { toast } = useToast();
+  const { mutate: performChangePassword, isPending } = useChangePassword();
+
+  const handleChangePassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      toast({
+        type: "error",
+        title: "Fields Required",
+        description: "Please fill in all password fields.",
+      });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast({
+        type: "error",
+        title: "Password Mismatch",
+        description: "New password and confirm password do not match.",
+      });
+      return;
+    }
+    if (newPassword === currentPassword) {
+      toast({
+        type: "error",
+        title: "Invalid Password",
+        description: "New password must be different from your current password.",
+      });
+      return;
+    }
+    performChangePassword(
+      { currentPassword, newPassword },
+      {
+        onSuccess: () => {
+          setCurrentPassword("");
+          setNewPassword("");
+          setConfirmPassword("");
+        },
+      },
+    );
+  };
 
   return (
     <div className="w-full flex flex-col gap-8">
@@ -52,18 +92,19 @@ export const SecuritySettingsTab: React.FC<SecuritySettingsTabProps> = ({
       </div>
 
       {/* Change Password */}
-      <div className="flex flex-col gap-4 lg:gap-6">
+      <form onSubmit={handleChangePassword} className="flex flex-col gap-4 lg:gap-6">
         <h3 className="text-xl font-extrabold text-neutral-primary tracking-tight">
           Change Password
         </h3>
         <div className="flex flex-col gap-3.5">
           <div className="flex flex-col gap-1.5 relative">
-            <label className="text-text-dark font-medium text-xs leading-[1.4] select-none">Password</label>
+            <label className="text-text-dark font-medium text-xs leading-[1.4] select-none">Current Password</label>
             <div className="relative w-full">
               <input
                 type={showCurrentPassword ? "text" : "password"}
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
+                placeholder="••••••••••"
                 className="w-full bg-input-bg border border-transparent focus:border-primary rounded-xl pl-3.5 pr-10 py-2.5 text-xs text-neutral-primary outline-none font-medium"
               />
               <button
@@ -87,6 +128,7 @@ export const SecuritySettingsTab: React.FC<SecuritySettingsTabProps> = ({
                 type={showNewPassword ? "text" : "password"}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="••••••••••"
                 className="w-full bg-input-bg border border-transparent focus:border-primary rounded-xl pl-3.5 pr-10 py-2.5 text-xs text-neutral-primary outline-none font-medium"
               />
               <button
@@ -110,6 +152,7 @@ export const SecuritySettingsTab: React.FC<SecuritySettingsTabProps> = ({
                 type={showConfirmPassword ? "text" : "password"}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="••••••••••"
                 className="w-full bg-input-bg border border-transparent focus:border-primary rounded-xl pl-3.5 pr-10 py-2.5 text-xs text-neutral-primary outline-none font-medium"
               />
               <button
@@ -126,22 +169,21 @@ export const SecuritySettingsTab: React.FC<SecuritySettingsTabProps> = ({
             </div>
           </div>
         </div>
-      </div>
 
-      <div className="flex justify-end mt-2">
-        <Button
-          type="button"
-          onClick={() => {
-            toast({ type: "success", title: "Password Updated", description: "Your password has been changed successfully." });
-          }}
-          variant="amber"
-          size="md"
-          rightIcon={<FiSave className="w-4 h-4" />}
-          className="px-8 h-11 text-white font-bold text-sm bg-[#fbab2a] hover:bg-[#e89b1f] rounded-xl shadow-lg cursor-pointer whitespace-nowrap"
-        >
-          Change Password
-        </Button>
-      </div>
+        <div className="flex justify-end mt-2">
+          <Button
+            type="submit"
+            loading={isPending}
+            disabled={isPending}
+            variant="amber"
+            size="md"
+            rightIcon={<FiSave className="w-4 h-4" />}
+            className="px-8 h-11 text-white font-bold text-sm bg-[#fbab2a] hover:bg-[#e89b1f] rounded-xl shadow-lg cursor-pointer whitespace-nowrap"
+          >
+            {isPending ? "Saving..." : "Change Password"}
+          </Button>
+        </div>
+      </form>
     </div>
   );
 };

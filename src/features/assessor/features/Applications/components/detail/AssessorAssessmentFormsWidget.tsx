@@ -126,8 +126,18 @@ export const AssessorAssessmentFormsWidget: React.FC<
             ? isLeadSigned || isCandidateSigned
             : isMyRecordSigned;
 
-          const actionLabel =
-            isReadOnly || isCompletedForMe ? "View" : "Fill Form";
+          const canEditCompleted =
+            !isReadOnly &&
+            isCompletedForMe &&
+            (!isLeadPanelist || !isCandidateSigned);
+
+          const actionLabel = isReadOnly
+            ? "View"
+            : canEditCompleted
+              ? "Edit / Update"
+              : isCompletedForMe
+                ? "View"
+                : "Fill Form";
 
           return (
             <div

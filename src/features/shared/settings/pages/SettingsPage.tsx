@@ -8,6 +8,7 @@ import { ASSETS_URL } from "@/assets";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setPersonalInfo } from "@/store/slices/onboardingSlice";
 import { formatToIsoDate } from "@/src/lib/validation";
+import { toApiPhoneNumber, toPhoneInputValue } from "@/src/lib/utils/phone";
 import { useToast } from "@/src/components/ui/toast";
 import {
   SettingsTab,
@@ -129,8 +130,8 @@ export const SettingsPage: React.FC = () => {
     centrePersonalInfo.email ||
     "";
   const realPhone =
-    meProfile?.contactInformation?.phoneNumber?.number ||
-    user?.phoneNumber ||
+    toPhoneInputValue(meProfile?.contactInformation?.phoneNumber) ||
+    toPhoneInputValue(user?.phoneNumber) ||
     personalInfo.phoneNumber ||
     centrePersonalInfo.phoneNumber ||
     "";
@@ -327,10 +328,7 @@ export const SettingsPage: React.FC = () => {
           : undefined,
         contactInformation: {
           emailAddress: profileForm.email,
-          phoneNumber: {
-            countryCode: "+234",
-            number: profileForm.phone,
-          },
+          phoneNumber: toApiPhoneNumber(profileForm.phone),
         },
         residentialAddress: {
           country: profileForm.country,

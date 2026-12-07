@@ -1,4 +1,5 @@
 import { capFetch } from "@/src/lib/api/cap";
+import { cleanPerformanceCriteriaText } from "@/src/lib/utils/criteriaText";
 import type {
   DirectObservationSession,
   DirectObservationSessionList,
@@ -55,14 +56,48 @@ export async function submitInductionFormApi(
 // 2. Units, Criteria, & Evidence
 // ==========================================
 
+function sanitizeDirectObservationSession(
+  session: DirectObservationSession,
+): DirectObservationSession {
+  if (!session || !Array.isArray(session.catalogue)) return session;
+  return {
+    ...session,
+    catalogue: session.catalogue.map((unit) => ({
+      ...unit,
+      criteria: Array.isArray(unit.criteria)
+        ? unit.criteria.map((c) => ({
+            ...c,
+            text: cleanPerformanceCriteriaText(c.text),
+            learningObjectiveText: c.learningObjectiveText
+              ? cleanPerformanceCriteriaText(c.learningObjectiveText)
+              : c.learningObjectiveText,
+          }))
+        : unit.criteria,
+    })),
+  };
+}
+
 export async function getUnitCriteriaApi(
   applicationId: string,
   unitId: string,
 ): Promise<NsqUnitCriteria> {
-  return capFetch<NsqUnitCriteria>(
+  const res = await capFetch<NsqUnitCriteria>(
     `/applications/${applicationId}/units/${unitId}/criteria`,
     { method: "GET" },
   );
+  if (res && Array.isArray(res.criteria)) {
+    return {
+      ...res,
+      criteria: res.criteria.map((c) => ({
+        ...c,
+        text: cleanPerformanceCriteriaText(c.text),
+        learningObjectiveText: c.learningObjectiveText
+          ? cleanPerformanceCriteriaText(c.learningObjectiveText)
+          : c.learningObjectiveText,
+      })),
+    };
+  }
+  return res;
 }
 
 export async function submitUnitEvidenceApi(
@@ -142,10 +177,17 @@ export async function assignNsqAssessorApi(
 export async function getDirectObservationListApi(
   applicationId: string,
 ): Promise<DirectObservationSessionList> {
-  return capFetch<DirectObservationSessionList>(
+  const res = await capFetch<DirectObservationSessionList>(
     `/applications/${applicationId}/direct-observation`,
     { method: "GET" },
   );
+  if (res && Array.isArray(res.sessions)) {
+    return {
+      ...res,
+      sessions: res.sessions.map(sanitizeDirectObservationSession),
+    };
+  }
+  return res;
 }
 
 export async function scheduleDirectObservationApi(
@@ -170,10 +212,11 @@ export async function getDirectObservationSessionApi(
   applicationId: string,
   sessionId: string,
 ): Promise<DirectObservationSession> {
-  return capFetch<DirectObservationSession>(
+  const res = await capFetch<DirectObservationSession>(
     `/applications/${applicationId}/direct-observation/${sessionId}`,
     { method: "GET" },
   );
+  return sanitizeDirectObservationSession(res);
 }
 
 export async function reviewDirectObservationApi(

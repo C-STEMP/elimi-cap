@@ -80,7 +80,7 @@ export const AssessorApplicationStageCard: React.FC<
               {stage.title}
             </h4>
             <span
-              className={`px-3 py-0.5 rounded-full text-xs font-semibold shrink-0 ${badgeStyle}`}
+              className={`px-3 py-0.5 rounded-full text-xs font-semibold shrink-0 whitespace-nowrap ${badgeStyle}`}
             >
               {stage.badgeText || stage.status}
             </span>
@@ -92,7 +92,7 @@ export const AssessorApplicationStageCard: React.FC<
           )}
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0 self-start sm:self-center" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 shrink-0 w-full sm:w-auto sm:self-center" onClick={(e) => e.stopPropagation()}>
           {stage.actionButton && (
             <div>
               {stage.actionButton.variant === "view" ? (
@@ -125,7 +125,7 @@ export const AssessorApplicationStageCard: React.FC<
 
           {/* Three Dots Menu for Lead Panelist / Assessor Actions */}
           {stage.menuActions && stage.menuActions.length > 0 && (
-            <div className="relative" ref={menuRef}>
+            <div className="relative ml-auto sm:ml-0" ref={menuRef}>
               <button
                 type="button"
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -136,7 +136,7 @@ export const AssessorApplicationStageCard: React.FC<
               </button>
 
               {isMenuOpen && (
-                <div className="absolute right-0 top-10 w-48 max-w-[calc(100vw-2.5rem)] bg-white rounded-xl shadow-lg border border-gray-100 py-1.5 z-20 flex flex-col text-left animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute right-0 top-10 w-48 max-w-[calc(100vw-2.5rem)] bg-white rounded-xl shadow-lg border border-gray-100 py-1.5 z-30 flex flex-col text-left animate-in fade-in zoom-in-95 duration-150">
                   {stage.menuActions.map((action, idx) => (
                     <button
                       key={idx}

@@ -12,6 +12,7 @@ import { Button } from "@/src/components/ui/button";
 import { useToast } from "@/src/components/ui/toast";
 import { InfoIcon } from "@/src/components/ui/info-icon";
 import { useCountryStateCity } from "@/src/lib/hooks/useCountryStateCity";
+import { toApiPhoneNumber, toPhoneInputValue } from "@/src/lib/utils/phone";
 
 import { ASSESSMENT_CENTRE_ROUTES } from "@/features/assessment-centre/utils/centreRoutes";
 
@@ -265,7 +266,7 @@ export const CenterInformation: React.FC = () => {
         lga: cAddr?.lga || form.lga || "",
         streetAddress: cAddr?.address || form.streetAddress || "",
         supportEmail: cSupp?.emailAddress || form.supportEmail || "",
-        phoneNumber: cSupp?.phoneNumber?.number || form.phoneNumber || "",
+        phoneNumber: toPhoneInputValue(cSupp?.phoneNumber) || form.phoneNumber || "",
         bank: cAcc?.bank || form.bank || "",
         accountNumber: cAcc?.accountNo || form.accountNumber || "",
         nameOnAccount: cAcc?.nameOfAccount || form.nameOnAccount || "",
@@ -502,10 +503,7 @@ export const CenterInformation: React.FC = () => {
           },
           centreSupportInformation: {
             emailAddress: form.supportEmail,
-            phoneNumber: {
-              countryCode: "+234",
-              number: form.phoneNumber,
-            },
+            phoneNumber: toApiPhoneNumber(form.phoneNumber),
           },
           centreAccountDetails: {
             bank: form.bank,

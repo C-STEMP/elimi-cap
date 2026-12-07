@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { FiDownload, FiFileText, FiLoader, FiX } from "react-icons/fi";
+import React from "react";
+import { FiDownload, FiFileText, FiLoader } from "react-icons/fi";
 import { useThirdPartyReportDownload } from "@/src/features/shared/evidence-vault/hooks/useThirdPartyReportDownload";
 import {
   getEvidenceTypeName,
@@ -16,14 +16,8 @@ import {
   PortfolioActionButton,
   PortfolioDocCard,
   PortfolioVault,
-  type PortfolioBadgeTone,
 } from "@/src/features/shared/evidence-vault/components/portfolio";
-import type {
-  ApplicationDetail,
-  IqamFormSummaryItem,
-} from "@/src/features/shared/applications/api/types";
-import type { IqamToolId } from "@/src/features/assessor/features/iqam/types/iqam.types";
-import { CentreIqamFormViewer } from "./nsq/CentreIqamFormViewer";
+import type { ApplicationDetail } from "@/src/features/shared/applications/api/types";
 
 interface Props {
   applicationId?: string;
@@ -34,23 +28,6 @@ interface Props {
   isLoadingEvidence: boolean;
   evidenceItems: any[];
   onSelectPreview: (item: EvidenceRecord) => void;
-}
-
-const IQAM_TOOL_TITLES: Partial<Record<IqamToolId, string>> = {
-  "CON/05/IQAM": "IV Observation & Questioning Checklist",
-  "CON/06/IQAM": "Final Portfolio / Award Report Form",
-};
-
-function iqamBadge(
-  forms: IqamFormSummaryItem[] | null | undefined,
-  key: IqamFormSummaryItem["key"],
-): { label: string; tone: PortfolioBadgeTone } {
-  const status = forms?.find((f) => f.key === key)?.status?.toLowerCase() || "";
-  if (status.includes("submit") || status.includes("complet")) {
-    return { label: "Submitted", tone: "success" };
-  }
-  if (status) return { label: "In Progress", tone: "warning" };
-  return { label: "Not Started", tone: "neutral" };
 }
 
 export const EvidenceItemsList: React.FC<Props> = ({
@@ -70,7 +47,6 @@ export const EvidenceItemsList: React.FC<Props> = ({
     downloadUrl,
     reportData,
   } = useThirdPartyReportDownload(applicationId);
-  const [openIqamTool, setOpenIqamTool] = useState<IqamToolId | null>(null);
 
   // The CV is shown under "Candidate Profile", not in the evidences list.
   const cvItem = evidenceItems.find((item) => isCvEvidence(item));
@@ -106,17 +82,6 @@ export const EvidenceItemsList: React.FC<Props> = ({
           evidenceType: cvItem.evidenceType,
         }
       : null;
-
-  const iqamCard = (toolId: IqamToolId, key: IqamFormSummaryItem["key"]) => (
-    <PortfolioDocCard
-      title={IQAM_TOOL_TITLES[toolId] || toolId}
-      subtitle={`Ref: ${toolId} · Filled by the quality assurer`}
-      badge={iqamBadge(appDetail?.iqamForms, key)}
-      actions={
-        <PortfolioActionButton onClick={() => setOpenIqamTool(toolId)}>View</PortfolioActionButton>
-      }
-    />
-  );
 
   return (
     <div className="lg:col-span-8 xl:col-span-9 flex flex-col gap-8">
@@ -198,37 +163,7 @@ export const EvidenceItemsList: React.FC<Props> = ({
             onSelectPreview={onSelectPreview}
           />
         }
-        extraReportCards={iqamCard("CON/05/IQAM", "assessor_outcomes")}
-        verificationReportCard={iqamCard("CON/06/IQAM", "final_portfolio")}
       />
-
-      {openIqamTool && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs select-text" onClick={(e) => { if (e.target === e.currentTarget) setOpenIqamTool(null); }}>
-          <div className="bg-white rounded-3xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-gray-100">
-            <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between bg-[#F8F9FA]">
-              <div className="flex flex-col">
-                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">
-                  Internal Quality Assurance
-                </span>
-                <h3 className="text-base sm:text-lg font-bold text-gray-900">
-                  {IQAM_TOOL_TITLES[openIqamTool] || openIqamTool}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setOpenIqamTool(null)}
-                aria-label="Close"
-                className="p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-200 transition-all cursor-pointer"
-              >
-                <FiX className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-              <CentreIqamFormViewer toolId={openIqamTool} applicationId={applicationId || ""} />
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

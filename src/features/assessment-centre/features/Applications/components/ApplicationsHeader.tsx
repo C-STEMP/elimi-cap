@@ -5,6 +5,7 @@ import { useGetCentreApplicationsSummary } from "@/src/features/shared/centre/ho
 import React, { useEffect, useRef, useState } from "react";
 import { FiCalendar, FiChevronDown, FiPlus } from "react-icons/fi";
 import { isCentrePendingApplication } from "../utils/appViewHelpers";
+import { isDraftApplication } from "@/src/features/shared/applications/utils/applicationStatusDisplay";
 import { ApplicationsHeaderBreadcrumb } from "./ApplicationsHeaderBreadcrumb";
 import { ApplicationsStatsCards } from "./ApplicationsStatsCards";
 
@@ -112,7 +113,7 @@ export const ApplicationsHeader: React.FC<ApplicationsHeaderProps> = (
     useGetApplications();
   const { data: appSummary } = useGetCentreApplicationsSummary();
 
-  const nonDraftApps = applications.filter((a) => a.status !== "draft");
+  const nonDraftApps = applications.filter((a) => !isDraftApplication(a));
   const pendingFromList = nonDraftApps.filter((a) =>
     isCentrePendingApplication(a),
   ).length;

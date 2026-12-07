@@ -11,6 +11,7 @@ import { useToast } from "@/src/components/ui/toast";
 import { StatusModal } from "@/components/status-modal";
 import { ASSETS_URL } from "@/assets";
 import { validateNIN, formatToIsoDate } from "@/src/lib/validation";
+import { toApiPhoneNumber } from "@/src/lib/utils/phone";
 import { ASSESSMENT_CENTRE_ROUTES } from "@/features/assessment-centre/utils/centreRoutes";
 
 import { useOnboarding } from "@/features/assessment-centre/features/Onboarding/hooks";
@@ -169,10 +170,7 @@ export const CenterVerifyIdentity: React.FC = () => {
           },
           centreSupportInformation: {
             emailAddress: centreInformation.supportEmail,
-            phoneNumber: {
-              countryCode: "+234",
-              number: centreInformation.phoneNumber,
-            },
+            phoneNumber: toApiPhoneNumber(centreInformation.phoneNumber),
           },
           centreAccountDetails: {
             bank: centreInformation.bank,
@@ -191,10 +189,7 @@ export const CenterVerifyIdentity: React.FC = () => {
           },
           contactInformation: {
             emailAddress: centrePersonalInfo.email,
-            phoneNumber: {
-              countryCode: "+234",
-              number: centrePersonalInfo.phoneNumber,
-            },
+            phoneNumber: toApiPhoneNumber(centrePersonalInfo.phoneNumber),
           },
           residentialAddress: {
             country: centrePersonalInfo.country,

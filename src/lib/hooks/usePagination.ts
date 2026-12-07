@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-export const DEFAULT_PAGE_SIZE = 10;
+export const DEFAULT_PAGE_SIZE = 20;
 
 export interface PaginationState {
   page: number;

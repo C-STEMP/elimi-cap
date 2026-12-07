@@ -24,6 +24,7 @@ import { useToast } from "@/src/components/ui/toast";
 import { useAssessorProfileSignature } from "@/src/features/shared/assessor/hooks";
 import { useCandidateProfileSignature } from "@/src/features/shared/onboarding/hooks";
 import { useAppSelector } from "@/src/store/hooks";
+import { cleanPerformanceCriteriaText } from "@/src/lib/utils/criteriaText";
 
 interface NsqAssessorObservationFormsViewProps {
   candidateName: string;
@@ -120,12 +121,14 @@ export const NsqAssessorObservationFormsView: React.FC<
         defs.push({
           id,
           code,
-          desc: c.text,
+          desc: cleanPerformanceCriteriaText(c.text),
           unitId: unit.unitId,
           unitTitle: unit.title,
           unitReference: unitLabel,
           learningObjectiveCode: c.learningObjectiveCode || undefined,
-          learningObjectiveText: c.learningObjectiveText || undefined,
+          learningObjectiveText: c.learningObjectiveText
+            ? cleanPerformanceCriteriaText(c.learningObjectiveText)
+            : undefined,
         });
         unitMap[id] = unit.unitId;
       });

@@ -37,6 +37,7 @@ export const AssessorApplicationTable: React.FC<
             <th className="py-3 px-4">Role</th>
             <th className="py-3 px-4">Candidate Name</th>
             <th className="py-3 px-4">Trade</th>
+            <th className="py-3 px-4">Level</th>
             <th className="py-3 px-4">Assessment Type</th>
             <th className="py-3 px-4 text-center">Evidences</th>
             <th className="py-3 px-4 text-center">Status</th>
@@ -73,6 +74,9 @@ export const AssessorApplicationTable: React.FC<
                 <td className="py-3.5 px-4 text-neutral-secondary">
                   {app.trade}
                 </td>
+                <td className="py-3.5 px-4 text-neutral-secondary whitespace-nowrap">
+                  {app.level || "—"}
+                </td>
                 <td className="py-3.5 px-4 text-neutral-secondary font-medium">
                   {app.assessmentType}
                 </td>
@@ -95,23 +99,23 @@ export const AssessorApplicationTable: React.FC<
                     <span className="text-xs text-gray-400">—</span>
                   )}
                 </td>
-                <td className="py-3.5 px-4 text-center">
+                <td className="py-3.5 px-4 text-center whitespace-nowrap">
                   {isCompleted ? (
-                    <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-semibold bg-[#1E7F4C]/10 text-[#1E7F4C]">
+                    <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-[#1E7F4C]/10 text-[#1E7F4C]">
                       Completed
                     </span>
                   ) : isOngoing ? (
-                    <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-semibold bg-secondary/10 text-secondary">
+                    <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-secondary/10 text-secondary">
                       Ongoing
                     </span>
                   ) : (
-                    <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">
+                    <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-gray-100 text-gray-600">
                       {app.status}
                     </span>
                   )}
                 </td>
                 <td className="py-3.5 px-4 text-neutral-secondary font-normal">
-                  {app.assignedAt || app.submittedAt || "07/22/2026"}
+                  {app.assignedAt || app.submittedAt || "—"}
                 </td>
                 <td className="py-3.5 px-4 text-right">
                   <button

@@ -19,6 +19,8 @@ import { CalendarWidget } from "@/features/candidate/features/Dashboard/componen
 import { TransactionReceiptModal } from "@/features/assessment-centre/features/Payment/components/TransactionReceiptModal";
 import type { PaymentTransaction } from "@/features/assessment-centre/types";
 import { Avatar } from "@/src/components/ui/avatar";
+import { cleanPerformanceCriteriaText } from "@/src/lib/utils/criteriaText";
+import { formatPhoneNumber } from "@/src/lib/utils/phone";
 import { ConfirmNsqDecisionModal } from "./ConfirmNsqDecisionModal";
 import { AssignNsqAssessorModal, type NsqRoleType } from "./AssignNsqAssessorModal";
 import { useGetCentreAssessors } from "@/src/features/shared/centre/hooks";
@@ -91,8 +93,6 @@ const IQAM_FORMS_LIST: { id: IqamToolId; title: string }[] = [
   { id: "CON/02/IQAM", title: "Internal Verification Sampling Plan" },
   { id: "CON/03/IQAM", title: "Internal Verification Sampling Record" },
   { id: "CON/04/IQAM", title: "Comprehensive Internal Verifier Report Form" },
-  { id: "CON/05/IQAM", title: "IV Observation & Questioning Checklist" },
-  { id: "CON/06/IQAM", title: "Final Portfolio / Award Report Form" },
 ];
 
 interface CentreUnitEvidenceItem {
@@ -144,8 +144,9 @@ function groupCriteriaForCentreView(
 
   criteria.forEach((crit) => {
     const loKey = crit.learningObjectiveCode || "LO 1";
-    const loTitle = crit.learningObjectiveText
-      ? `${loKey}: ${crit.learningObjectiveText}`
+    const cleanedLoText = cleanPerformanceCriteriaText(crit.learningObjectiveText);
+    const loTitle = cleanedLoText
+      ? `${loKey}: ${cleanedLoText}`
       : loKey;
 
     if (!groups[loKey]) {
@@ -211,7 +212,9 @@ function groupCriteriaForCentreView(
 
     groups[loKey].criteria.push({
       code: crit.code.startsWith("PC") ? crit.code : `PC ${crit.code}`,
-      description: crit.text || `Demonstrate performance standard for ${crit.code}`,
+      description:
+        cleanPerformanceCriteriaText(crit.text) ||
+        `Demonstrate performance standard for ${crit.code}`,
       evidences,
     });
   });
@@ -639,9 +642,10 @@ export const NsqCentreApplicationDetailView: React.FC<
     "—";
   const candidatePhoneNumber = (application as any)?.personalInformation?.contactInformation
     ?.phoneNumber;
-  const candidatePhone = candidatePhoneNumber?.number
-    ? `${candidatePhoneNumber.countryCode || ""} ${candidatePhoneNumber.number}`.trim()
-    : application?.candidate?.phone || application?.user?.phone || "—";
+  const candidatePhone =
+    formatPhoneNumber(candidatePhoneNumber) ||
+    formatPhoneNumber(application?.candidate?.phone || application?.user?.phone) ||
+    "—";
   const candidatePhoto =
     application?.candidate?.photo?.url || application?.candidate?.photoUrl || null;
 
@@ -1703,7 +1707,12 @@ export const NsqCentreApplicationDetailView: React.FC<
 
       {/* Induction Form Modal */}
       {isInductionModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs select-text">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs select-text"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsInductionModalOpen(false);
+          }}
+        >
           <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl relative border border-gray-100 flex flex-col gap-6 max-h-[90vh] overflow-y-auto">
             <button
               type="button"
@@ -1796,6 +1805,66 @@ export const NsqCentreApplicationDetailView: React.FC<
                   ))}
                 </div>
               </div>
+
+              {(() => {
+                const rawStrengths = inductionForm?.data?.learningStrengths;
+                const rawWeaknesses = inductionForm?.data?.learningWeaknesses;
+                const strengths = Array.isArray(rawStrengths)
+                  ? rawStrengths.map((s) => String(s).trim()).filter(Boolean)
+                  : typeof rawStrengths === "string"
+                    ? (rawStrengths as string)
+                        .split(/[\r\n,]+/)
+                        .map((s) => s.trim())
+                        .filter(Boolean)
+                    : [];
+                const weaknesses = Array.isArray(rawWeaknesses)
+                  ? rawWeaknesses.map((s) => String(s).trim()).filter(Boolean)
+                  : typeof rawWeaknesses === "string"
+                    ? (rawWeaknesses as string)
+                        .split(/[\r\n,]+/)
+                        .map((s) => s.trim())
+                        .filter(Boolean)
+                    : [];
+
+                if (strengths.length === 0 && weaknesses.length === 0) {
+                  return null;
+                }
+
+                return (
+                  <div className="border border-gray-200 rounded-2xl p-4 flex flex-col gap-3">
+                    {strengths.length > 0 && (
+                      <div>
+                        <span className="font-bold text-xs text-neutral-primary block">
+                          Identified Strengths
+                        </span>
+                        <ul className="list-disc pl-5 mt-1.5 space-y-1 text-gray-600 text-xs leading-relaxed">
+                          {strengths.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {weaknesses.length > 0 && (
+                      <div
+                        className={
+                          strengths.length > 0
+                            ? "pt-2 border-t border-gray-100"
+                            : undefined
+                        }
+                      >
+                        <span className="font-bold text-xs text-neutral-primary block">
+                          Identified Weaknesses / Areas for Development
+                        </span>
+                        <ul className="list-disc pl-5 mt-1.5 space-y-1 text-gray-600 text-xs leading-relaxed">
+                          {weaknesses.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               <div className="bg-emerald-50/50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between gap-4">
                 <div>

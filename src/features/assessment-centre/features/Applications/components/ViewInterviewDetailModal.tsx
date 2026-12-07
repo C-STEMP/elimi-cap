@@ -7,6 +7,8 @@ import { FiX, FiCalendar, FiClock, FiMapPin, FiVideo, FiUser } from "react-icons
 export interface InterviewRowData {
   id: string;
   title: string;
+  description?: string | null;
+  panelId?: string | null;
   leadPanelist: string;
   panelMember: string;
   internalVerifier: string;
@@ -14,19 +16,23 @@ export interface InterviewRowData {
   createdAt: string;
   scheduledAt?: string;
   location?: string;
+  useCentreAddress?: boolean;
   link?: string;
+  durationMinutes?: number | null;
 }
 
 interface ViewInterviewDetailModalProps {
   isOpen: boolean;
   interview: InterviewRowData | null;
   onClose: () => void;
+  onEdit?: (interview: InterviewRowData) => void;
 }
 
 export const ViewInterviewDetailModal: React.FC<ViewInterviewDetailModalProps> = ({
   isOpen,
   interview,
   onClose,
+  onEdit,
 }) => {
   if (!isOpen || !interview) return null;
 
@@ -189,7 +195,19 @@ export const ViewInterviewDetailModal: React.FC<ViewInterviewDetailModalProps> =
             </div>
           </div>
 
-          <div className="mt-6 flex justify-end">
+          <div className="mt-6 flex items-center justify-end gap-2.5">
+            {onEdit && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onEdit(interview);
+                }}
+                className="px-6 py-2.5 rounded-xl bg-[#A31D38] hover:bg-[#8B182E] text-white font-semibold text-xs sm:text-sm cursor-pointer transition-colors"
+              >
+                Edit Interview
+              </button>
+            )}
             <button
               type="button"
               onClick={onClose}

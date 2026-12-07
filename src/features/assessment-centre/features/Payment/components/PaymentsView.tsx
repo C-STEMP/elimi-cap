@@ -229,13 +229,13 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({
                       <td className="p-3.5 font-bold text-neutral-primary">
                         {tx.amountPaid}
                       </td>
-                      <td className="p-3.5">
+                      <td className="p-3.5 whitespace-nowrap">
                         {tx.status === "Paid" ? (
-                          <span className="bg-[#1E7F4C]/10 text-[#1E7F4C] font-semibold px-3.5 py-1 rounded-full text-xs inline-block">
+                          <span className="bg-[#1E7F4C]/10 text-[#1E7F4C] font-semibold px-3.5 py-1 rounded-full text-xs inline-block whitespace-nowrap">
                             Paid
                           </span>
                         ) : (
-                          <span className="bg-secondary/10 text-secondary font-semibold px-3.5 py-1 rounded-full text-xs inline-block">
+                          <span className="bg-secondary/10 text-secondary font-semibold px-3.5 py-1 rounded-full text-xs inline-block whitespace-nowrap">
                             Pending
                           </span>
                         )}

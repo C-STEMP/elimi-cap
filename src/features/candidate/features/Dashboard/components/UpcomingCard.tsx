@@ -2,6 +2,7 @@
 
 import React from "react";
 import { FiCalendar, FiCheck, FiEdit3 } from "react-icons/fi";
+import { formatEventLocation } from "@/src/lib/utils/address";
 
 export interface InterviewData {
   title?: string;
@@ -48,13 +49,14 @@ export const UpcomingCard: React.FC<UpcomingCardProps> = ({
       interview.time.trim() !== "",
   );
 
+  const formattedLocation = formatEventLocation(interview?.location);
   const showEvents = Boolean(
     interview && hasValidDate && (interview.time ? hasValidTime : true),
   );
   const isOnline =
     interview?.mode === "online" ||
     interview?.mode === "virtual" ||
-    Boolean(interview?.liveUrl && !interview?.location);
+    Boolean(interview?.liveUrl && !formattedLocation);
 
   return (
     <div
@@ -110,8 +112,11 @@ export const UpcomingCard: React.FC<UpcomingCardProps> = ({
                 {interview.liveUrl}
               </a>
             ) : (
-              <span className="text-xs font-bold text-gray-900 mt-0.5 truncate">
-                {interview.location || ""}
+              <span
+                className="text-xs font-bold text-gray-900 mt-0.5 wrap-break-word"
+                title={formattedLocation || undefined}
+              >
+                {formattedLocation || "—"}
               </span>
             )}
           </div>

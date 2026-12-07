@@ -78,6 +78,10 @@ export const AssessorApplicationGrid: React.FC<
                 <span className="font-semibold text-neutral-primary truncate text-right">{app.trade}</span>
               </div>
               <div className="flex items-center justify-between gap-2">
+                <span className="shrink-0">Level:</span>
+                <span className="font-semibold text-neutral-primary truncate text-right">{app.level || "—"}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
                 <span className="shrink-0">Assessment Type:</span>
                 <span className="font-semibold text-neutral-primary truncate text-right">{app.assessmentType}</span>
               </div>

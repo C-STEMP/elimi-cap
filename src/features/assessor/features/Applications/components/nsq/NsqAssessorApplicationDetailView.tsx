@@ -4,6 +4,7 @@ import { Button } from "@/src/components/ui/button";
 import { useToast } from "@/src/components/ui/toast";
 import { ReviewVerifierModal } from "@/src/features/assessment-centre/features/Applications/components/ReviewVerifierModal";
 import { submitUnitSignoffApi } from "@/src/features/shared/applications/api";
+import { formatPhoneNumber } from "@/src/lib/utils/phone";
 import { getNsqScopedUnits } from "@/src/features/shared/applications/utils/nsqUnits";
 import type { ApplicationStage, DirectObservationSession, InductionForm } from "@/src/features/shared/applications/api/types";
 import {
@@ -498,9 +499,8 @@ export const NsqAssessorApplicationDetailView: React.FC<
     apiApp?.personalInformation?.contactInformation?.emailAddress;
   const candidatePhoneNumber =
     apiApp?.personalInformation?.contactInformation?.phoneNumber;
-  const candidatePhone = candidatePhoneNumber?.number
-    ? `${candidatePhoneNumber.countryCode || ""} ${candidatePhoneNumber.number}`.trim()
-    : undefined;
+  const candidatePhone =
+    formatPhoneNumber(candidatePhoneNumber) || undefined;
 
   const evidenceTypesText =
     remoteEvidenceTypes.length > 0 ? remoteEvidenceTypes.join("/") : undefined;
@@ -1456,6 +1456,9 @@ export const NsqAssessorApplicationDetailView: React.FC<
                       );
                     })()}
 
+                    {/* CON 05 & CON 06 — visible only to the assigned IQAM */}
+                    {isAssignedIv && (
+                      <>
                     {/* CON 05 */}
                     {(() => {
                       const isSub = Boolean(apiApp?.iqamForms?.find((f) => f.key === "assessor_outcomes")?.submittedAt);
@@ -1607,6 +1610,8 @@ export const NsqAssessorApplicationDetailView: React.FC<
                         <FiArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
+                      </>
+                    )}
                   </div>
 
                   {isIvRejected ? (
@@ -1886,6 +1891,9 @@ export const NsqAssessorApplicationDetailView: React.FC<
                         );
                       })()}
 
+                      {/* CON 05 & CON 06 — visible only to the assigned IQAM */}
+                      {isAssignedIv && (
+                        <>
                       {/* CON 05 */}
                       {(() => {
                         const isSub = Boolean(apiApp?.iqamForms?.find((f) => f.key === "assessor_outcomes")?.submittedAt);
@@ -2037,6 +2045,8 @@ export const NsqAssessorApplicationDetailView: React.FC<
                           <FiArrowRight className="w-3.5 h-3.5" />
                         </button>
                       </div>
+                        </>
+                      )}
                     </div>
 
                     {isIvRejected ? (

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { FiUsers, FiUser } from "react-icons/fi";
+import { FiUsers } from "react-icons/fi";
 import type { PanelRowData } from "../utils/appViewHelpers";
 import { TablePagination } from "@/src/components/ui/table-pagination";
 import { usePagination } from "@/src/lib/hooks/usePagination";
@@ -14,6 +14,8 @@ interface Props {
   onToggleSelectAll: () => void;
   onToggleSelect: (id: string) => void;
   onSetViewing: (item: PanelRowData) => void;
+  onEditPanel?: (item: PanelRowData) => void;
+  onDeletePanel?: (item: PanelRowData) => void;
 }
 
 export const PanelListTable: React.FC<Props> = ({
@@ -24,6 +26,8 @@ export const PanelListTable: React.FC<Props> = ({
   onToggleSelectAll,
   onToggleSelect,
   onSetViewing,
+  onEditPanel,
+  onDeletePanel,
 }) => {
   const { pageItems, pagination } = usePagination(filteredPanels);
 
@@ -81,16 +85,42 @@ export const PanelListTable: React.FC<Props> = ({
                     </span>
                     <span className="text-xs text-gray-400">Created: {item.createdAt}</span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleView(item);
-                    }}
-                    className="text-xs text-black font-bold underline hover:text-[#a31d38] cursor-pointer mt-auto self-start"
-                  >
-                    View
-                  </button>
+                  <div className="flex items-center gap-4 mt-auto pt-1">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleView(item);
+                      }}
+                      className="text-xs text-black font-bold underline hover:text-[#a31d38] cursor-pointer"
+                    >
+                      View
+                    </button>
+                    {onEditPanel && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onEditPanel(item);
+                        }}
+                        className="text-xs text-amber-700 font-bold underline hover:text-amber-900 cursor-pointer"
+                      >
+                        Edit
+                      </button>
+                    )}
+                    {onDeletePanel && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDeletePanel(item);
+                        }}
+                        className="text-xs text-red-600 font-bold underline hover:text-red-800 cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))
             : (
@@ -162,17 +192,43 @@ export const PanelListTable: React.FC<Props> = ({
                     <td className="p-4 text-gray-600">{item.panelMembers}</td>
                     <td className="p-4 text-gray-600">{item.internalVerifier}</td>
                     <td className="p-4 text-gray-600">{item.createdAt}</td>
-                    <td className="p-4 text-right">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleView(item);
-                        }}
-                        className="font-semibold text-black underline underline-offset-2 hover:text-primary cursor-pointer"
-                      >
-                        View
-                      </button>
+                    <td className="p-4 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-3">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleView(item);
+                          }}
+                          className="font-semibold text-black underline underline-offset-2 hover:text-primary cursor-pointer"
+                        >
+                          View
+                        </button>
+                        {onEditPanel && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onEditPanel(item);
+                            }}
+                            className="font-semibold text-amber-700 underline underline-offset-2 hover:text-amber-900 cursor-pointer"
+                          >
+                            Edit
+                          </button>
+                        )}
+                        {onDeletePanel && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onDeletePanel(item);
+                            }}
+                            className="font-semibold text-red-600 underline underline-offset-2 hover:text-red-800 cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))

@@ -27,6 +27,7 @@ import {
 import { NsqAssessorSidebar } from "./NsqAssessorSidebar";
 import { useUrlModal, clearModalDraft } from "@/src/lib/hooks/usePersistentModal";
 import { REJECT_EVIDENCE_MODAL, NSQ_UNIT_ASSESSOR_OBSERVATION_MODAL, NSQ_UNIT_REJECT_OBSERVATION_MODAL } from "@/src/lib/modal-keys";
+import { cleanPerformanceCriteriaText } from "@/src/lib/utils/criteriaText";
 
 interface NsqAssessorUnitDetailViewProps {
   unitId?: string;
@@ -129,8 +130,9 @@ export const NsqAssessorUnitDetailView: React.FC<
       const groups: Record<string, { title: string; criteria: any[] }> = {};
       remoteCriteriaData.criteria.forEach((crit) => {
         const loKey = crit.learningObjectiveCode || "LO 1";
-        const loTitle = crit.learningObjectiveText
-          ? `${loKey}: ${crit.learningObjectiveText}`
+        const cleanedLoText = cleanPerformanceCriteriaText(crit.learningObjectiveText);
+        const loTitle = cleanedLoText
+          ? `${loKey}: ${cleanedLoText}`
           : loKey;
 
         if (!groups[loKey]) {
@@ -208,8 +210,7 @@ export const NsqAssessorUnitDetailView: React.FC<
         groups[loKey].criteria.push({
           id: `pc-${crit.code.replace(/[^a-zA-Z0-9]/g, "-")}`,
           code: crit.code.startsWith("PC") ? crit.code : `PC ${crit.code}`,
-          description:
-            crit.text || "",
+          description: cleanPerformanceCriteriaText(crit.text),
           hasNewUpload: hasPendingEvidence,
           hasReupload: hasPendingEvidence && hasRejectedHistory,
           evidences,
@@ -427,7 +428,10 @@ export const NsqAssessorUnitDetailView: React.FC<
       />
       <EvidenceApprovedSuccessModal
         isOpen={isApproveSuccessOpen}
-        onClose={() => setIsApproveSuccessOpen(false)}
+        onClose={() => {
+          setIsApproveSuccessOpen(false);
+          setTargetEvidence(null);
+        }}
       />
       <RejectEvidenceModal
         isOpen={isRejectModalOpen}

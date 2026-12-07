@@ -7,6 +7,7 @@ import {
   type ApplicationStatus,
   type ReviewDecisionPayload,
 } from "@/src/features/shared/applications/api";
+import { isDraftApplication } from "@/src/features/shared/applications/utils/applicationStatusDisplay";
 
 export type { Application, ApplicationStatus, ReviewDecisionPayload };
 
@@ -62,8 +63,8 @@ export async function getCentreApplicationsApi(
         ? { ...params, status: "in_progress" as const }
         : params;
   const applications = await getApplicationsApi(normalizedParams);
-  // Draft applications belong only to candidates and have no assigned workflow.
-  return applications.filter((app) => app.status !== "draft");
+  // Draft applications (including unsubmitted withdrawn drafts) belong only to candidates.
+  return applications.filter((app) => !isDraftApplication(app));
 }
 
 export async function getCentreApplicationByIdApi(

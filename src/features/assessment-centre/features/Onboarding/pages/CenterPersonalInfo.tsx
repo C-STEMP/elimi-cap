@@ -15,6 +15,7 @@ import { useCountryStateCity } from "@/src/lib/hooks/useCountryStateCity";
 import { ASSESSMENT_CENTRE_ROUTES } from "@/features/assessment-centre/utils/centreRoutes";
 
 import { formatToIsoDate } from "@/src/lib/validation";
+import { toApiPhoneNumber, toPhoneInputValue } from "@/src/lib/utils/phone";
 import { useOnboarding } from "@/features/assessment-centre/features/Onboarding/hooks";
 import { useAppDispatch, useAppSelector } from "@/src/store/hooks";
 import { setCentrePersonalInfo } from "@/src/store/slices/onboardingSlice";
@@ -73,7 +74,7 @@ export const CenterPersonalInfo: React.FC = () => {
           gender: personalDetails?.gender || form.gender || "",
           nationality: personalDetails?.nationality || form.nationality || "",
           email: contactInfo?.emailAddress || form.email || authUser?.email || "",
-          phoneNumber: contactInfo?.phoneNumber?.number || form.phoneNumber || "",
+          phoneNumber: toPhoneInputValue(contactInfo?.phoneNumber) || form.phoneNumber || "",
           country: resAddr?.country || form.country || "Nigeria",
           state: resAddr?.state || form.state || "",
           lga: resAddr?.lga || form.lga || "",
@@ -188,10 +189,7 @@ export const CenterPersonalInfo: React.FC = () => {
           },
           contactInformation: {
             emailAddress: effectiveEmail,
-            phoneNumber: {
-              countryCode: "+234",
-              number: form.phoneNumber,
-            },
+            phoneNumber: toApiPhoneNumber(form.phoneNumber),
           },
           residentialAddress: {
             country: form.country,

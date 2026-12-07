@@ -50,6 +50,9 @@ export const ChangePasswordSection: React.FC<ChangePasswordSectionProps> = ({
       },
       {
         onSuccess: () => {
+          onChange("currentPassword", "");
+          onChange("newPassword", "");
+          onChange("confirmPassword", "");
           onSubmit();
         },
       },
@@ -63,9 +66,9 @@ export const ChangePasswordSection: React.FC<ChangePasswordSectionProps> = ({
       </h2>
 
       <div className="flex flex-col gap-4">
-        {/* Password */}
+        {/* Current Password */}
         <Input
-          label="Password"
+          label="Current Password"
           type={showCurrent ? "text" : "password"}
           value={formData.currentPassword}
           onChange={(e) => onChange("currentPassword", e.target.value)}

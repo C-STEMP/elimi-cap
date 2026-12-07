@@ -3,6 +3,7 @@
 import { ASSETS_URL } from "@/assets";
 import { Avatar } from "@/src/components/ui/avatar";
 import { useGetUnitsByTrade } from "@/src/features/shared/reference/hooks";
+import { formatPhoneNumber } from "@/src/lib/utils/phone";
 import Image from "next/image";
 import React from "react";
 
@@ -136,7 +137,7 @@ export const CandidateFormCard: React.FC<CandidateFormCardProps> = ({
               ["Full Name:", name],
               ["Date of Birth:", pDetails?.dob ? new Date(pDetails.dob).toLocaleDateString("en-GB") : "------"],
               ["Address:", rAddr?.address || [rAddr?.lga, rAddr?.state, rAddr?.country].filter(Boolean).join(", ") || "------"],
-              ["Phone Number:", cInfo?.phoneNumber?.number ? `${cInfo.phoneNumber.countryCode || "+234"} ${cInfo.phoneNumber.number}` : typeof cInfo?.phoneNumber === "string" ? cInfo.phoneNumber : "------"],
+              ["Phone Number:", formatPhoneNumber(cInfo?.phoneNumber) || "------"],
               ["Email Address:", cInfo?.emailAddress || "------"],
             ].map(([label, val]) => (
               <div key={label} className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 border-b border-gray-200/70 pb-1.5">

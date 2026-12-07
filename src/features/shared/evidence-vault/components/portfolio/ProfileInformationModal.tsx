@@ -3,6 +3,7 @@
 import React from "react";
 import { FiX } from "react-icons/fi";
 import type { ApplicationDetail } from "@/src/features/shared/applications/api/types";
+import { formatPhoneNumber } from "@/src/lib/utils/phone";
 
 interface ProfileInformationModalProps {
   isOpen: boolean;
@@ -60,9 +61,7 @@ export const ProfileInformationModal: React.FC<ProfileInformationModalProps> = (
   const fullName =
     [details?.firstName, details?.middleName, details?.lastName].filter(Boolean).join(" ") ||
     application?.candidate?.name;
-  const phone = contact?.phoneNumber?.number
-    ? `${contact.phoneNumber.countryCode || ""} ${contact.phoneNumber.number}`.trim()
-    : "";
+  const phone = formatPhoneNumber(contact?.phoneNumber);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs select-text" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>

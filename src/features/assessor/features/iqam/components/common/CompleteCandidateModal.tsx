@@ -38,7 +38,12 @@ export const CompleteCandidateModal: React.FC<CompleteCandidateModalProps> = ({
   const selected = candidates.find((c) => c.applicationId === selectedApplicationId);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="bg-white rounded-3xl w-full max-w-md p-6 sm:p-8 shadow-2xl relative flex flex-col items-center text-center">
         <button
           type="button"

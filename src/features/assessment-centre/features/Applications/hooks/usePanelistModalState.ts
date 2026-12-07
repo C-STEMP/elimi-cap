@@ -101,20 +101,19 @@ export function usePanelistModalState({
       const lead = initialPanel.members.find((m) => m.isLead);
       const regular = initialPanel.members.find((m) => !m.isLead && !m.isObserver);
       const observer = initialPanel.members.find((m) => m.isObserver);
-      if (lead) setLeadPanelistId(lead.assessorId);
-      if (regular) setPanelMemberId(regular.assessorId);
-      if (observer) setInternalVerifierId(observer.assessorId);
-    } else if (assessorOptions.length > 0) {
-      setLeadPanelistId(assessorOptions[0]?.value || "");
-      setPanelMemberId(assessorOptions[1]?.value || assessorOptions[0]?.value || "");
-      setInternalVerifierId(assessorOptions[2]?.value || assessorOptions[0]?.value || "");
+      setLeadPanelistId(lead?.assessorId || "");
+      setPanelMemberId(regular?.assessorId || "");
+      setInternalVerifierId(observer?.assessorId || "");
+    } else {
+      setLeadPanelistId("");
+      setPanelMemberId("");
+      setInternalVerifierId("");
     }
   }, [
     isOpen,
     tradeName,
     initialSchedule,
     initialPanel,
-    assessorOptions,
     setDate,
     setInternalVerifierId,
     setInterviewMode,

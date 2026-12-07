@@ -15,9 +15,14 @@ import {
 import { getStatusBadge } from "../utils/detailHelpers";
 import { NotifyAwardingBodyModal } from "./NotifyAwardingBodyModal";
 import { RplIvDossierModal } from "@/src/features/shared/applications/components/RplIvDossierModal";
+import { RplAssessmentProgressCard } from "@/src/features/shared/applications/components/RplAssessmentProgressCard";
+import type { ApplicationStage } from "@/src/features/shared/applications/api/types";
 
 interface DetailStagesListProps {
   applicationId?: string;
+  stagesData?: ApplicationStage[];
+  currentStageKey?: string | null;
+  applicationStatus?: string | null;
   candidateName?: string;
   candidatePhotoUrl?: string | null;
   submittedDate: string;
@@ -57,6 +62,9 @@ interface DetailStagesListProps {
 
 export const DetailStagesList: React.FC<DetailStagesListProps> = ({
   applicationId,
+  stagesData,
+  currentStageKey,
+  applicationStatus,
   candidateName,
   candidatePhotoUrl,
   submittedDate,
@@ -204,6 +212,11 @@ export const DetailStagesList: React.FC<DetailStagesListProps> = ({
   );
   return (
     <div className="lg:col-span-8 xl:col-span-9 flex flex-col gap-4">
+      <RplAssessmentProgressCard
+        stages={stagesData}
+        currentStageKey={currentStageKey}
+        applicationStatus={applicationStatus}
+      />
       {/* Stage 1: Application Form */}
       <div
         onClick={onOpenCandidateForm}

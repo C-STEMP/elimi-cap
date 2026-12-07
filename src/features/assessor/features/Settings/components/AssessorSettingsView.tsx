@@ -36,9 +36,11 @@ import {
   useGetMeProfile,
   usePatchMeProfile,
 } from "@/src/features/shared/account/hooks";
+import { useChangePassword } from "@/src/features/shared/authentication/hooks";
 import { useAssessorOnboarding } from "@/src/features/assessor/features/Onboarding/hooks/useOnboarding";
 import { useCountryStateCity } from "@/src/lib/hooks/useCountryStateCity";
 import { formatToIsoDate } from "@/src/lib/validation";
+import { toApiPhoneNumber, toPhoneInputValue } from "@/src/lib/utils/phone";
 import { useUploadFile, useResolveAssets } from "@/src/features/shared/storage/hooks";
 import { updateUser } from "@/src/store/slices/authSlice";
 import { setAssessorPersonalInfo } from "@/src/store/slices/onboardingSlice";
@@ -66,6 +68,7 @@ export const AssessorSettingsView: React.FC = () => {
   const { data: assessorProfile } = useGetAssessorProfile();
   const patchAssessorProfileMutation = usePatchAssessorProfile();
   const uploadFileMutation = useUploadFile();
+  const changePasswordMutation = useChangePassword();
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [previewCertificate, setPreviewCertificate] =
     useState<CertificatePreviewData | null>(null);
@@ -160,6 +163,35 @@ export const AssessorSettingsView: React.FC = () => {
     kind: ReplaceableCertKind,
     file: File,
   ) => {
+    // Per CAP API AssessorSelfProfilePatch: when `certifications` is sent,
+    // the resulting set must include at least one of qaa, iqm, or ev (`rpl` alone is rejected).
+    const existingCerts: Partial<
+      Record<"qaa" | "iqm" | "ev" | "rpl", { certificateAssetId: string }>
+    > = {};
+    for (const cert of assessorProfile?.certificates || []) {
+      const k = (cert.kind || "").toLowerCase();
+      if (
+        (k === "qaa" || k === "iqm" || k === "ev" || k === "rpl") &&
+        cert.assetId
+      ) {
+        existingCerts[k] = { certificateAssetId: cert.assetId };
+      }
+    }
+    if (
+      kind === "rpl" &&
+      !existingCerts.qaa &&
+      !existingCerts.iqm &&
+      !existingCerts.ev
+    ) {
+      toast({
+        type: "error",
+        title: "Primary Certificate Required",
+        description:
+          "Please upload a QAA, IQM, or EV certificate first before adding an RPL supporting certificate.",
+      });
+      return;
+    }
+
     setReplacingKind(kind);
     try {
       const asset = await uploadFileMutation.mutateAsync({
@@ -180,10 +212,24 @@ export const AssessorSettingsView: React.FC = () => {
       await patchAssessorProfileMutation.mutateAsync(
         kind === "resume"
           ? { resumeAssetId: asset.assetId }
-          : { certifications: { [kind]: { certificateAssetId: asset.assetId } } },
+          : {
+              certifications: {
+                ...existingCerts,
+                [kind]: { certificateAssetId: asset.assetId },
+              },
+            },
       );
-    } catch {
-      /* empty */
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : undefined;
+      toast({
+        type: "error",
+        title: "Upload Failed",
+        description:
+          msg ||
+          (kind === "resume"
+            ? "Failed to upload CV. Please try again."
+            : `Failed to upload ${kind.toUpperCase()} certificate. Please try again.`),
+      });
     } finally {
       setReplacingKind(null);
     }
@@ -294,7 +340,7 @@ export const AssessorSettingsView: React.FC = () => {
       if (meProfile.contactInformation?.emailAddress)
         setEmailAddress(meProfile.contactInformation.emailAddress);
       if (meProfile.contactInformation?.phoneNumber?.number)
-        setPhoneNumber(meProfile.contactInformation.phoneNumber.number);
+        setPhoneNumber(toPhoneInputValue(meProfile.contactInformation.phoneNumber));
 
       if (meProfile.residentialAddress?.country)
         setCountry(meProfile.residentialAddress.country);
@@ -336,7 +382,8 @@ export const AssessorSettingsView: React.FC = () => {
 
       const ci = d?.contactInformation;
       if (ci?.emailAddress && !emailAddress) setEmailAddress(ci.emailAddress);
-      if (ci?.phoneNumber?.number && !phoneNumber) setPhoneNumber(ci.phoneNumber.number);
+      if (ci?.phoneNumber?.number && !phoneNumber)
+        setPhoneNumber(toPhoneInputValue(ci.phoneNumber));
 
       const ra = d?.residentialAddress;
       if (ra?.country && !country) setCountry(ra.country);
@@ -423,7 +470,7 @@ export const AssessorSettingsView: React.FC = () => {
           : undefined,
         contactInformation: {
           emailAddress,
-          phoneNumber: { countryCode: "+234", number: phoneNumber },
+          phoneNumber: toApiPhoneNumber(phoneNumber),
         },
         residentialAddress: {
           country,
@@ -477,7 +524,25 @@ export const AssessorSettingsView: React.FC = () => {
       });
       return;
     }
-    setIsPasswordSuccessOpen(true);
+    if (newPassword === currentPassword) {
+      toast({
+        type: "error",
+        title: "Invalid Password",
+        description: "New password must be different from your current password.",
+      });
+      return;
+    }
+    changePasswordMutation.mutate(
+      { currentPassword, newPassword },
+      {
+        onSuccess: () => {
+          setCurrentPassword("");
+          setNewPassword("");
+          setConfirmPassword("");
+          setIsPasswordSuccessOpen(true);
+        },
+      },
+    );
   };
 
   return (
@@ -892,39 +957,18 @@ export const AssessorSettingsView: React.FC = () => {
               </div>
 
               <div className="flex flex-col gap-4 lg:gap-6">
-                <h3 className="text-xl lg:text-2xl font-extrabold text-neutral-primary tracking-tight">
-                  Certificates &amp; Qualification
-                </h3>
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-xl lg:text-2xl font-extrabold text-neutral-primary tracking-tight">
+                    Certificates &amp; Qualification
+                  </h3>
+                  <p className="text-xs text-gray-400 font-medium leading-relaxed">
+                    Upload or update your qualification certificates and supporting documents.
+                  </p>
+                </div>
 
                 <div className="flex flex-col gap-3">
                   {(() => {
-                    const certKindLabels: Record<
-                      string,
-                      { title: string; subtitle: string }
-                    > = {
-                      qaa: {
-                        title: "QAA Competency Assessor Certificate",
-                        subtitle: "Quality Assurance Assessor · Completed",
-                      },
-                      iqm: {
-                        title: "IQM Certificate",
-                        subtitle: "Internal Quality Manager · Completed",
-                      },
-                      iv: {
-                        title: "IV Certificate",
-                        subtitle: "Internal Verifier · Completed",
-                      },
-                      ev: {
-                        title: "EV Certificate",
-                        subtitle: "External Verifier · Completed",
-                      },
-                      rpl: {
-                        title: "RPL Assessor Certificate",
-                        subtitle: "Supporting document · Completed",
-                      },
-                    };
-
-                    const certificatesList = assessorProfile?.certificates?.length
+                    const existingCertificates = assessorProfile?.certificates?.length
                       ? assessorProfile.certificates
                       : [
                           ...(savedAssessorDetails?.qaaCertificateAssetId
@@ -965,195 +1009,194 @@ export const AssessorSettingsView: React.FC = () => {
                             : []),
                         ];
 
-                    if (certificatesList.length === 0) {
-                      return (
-                        <div className="text-xs text-gray-400 font-medium p-4 text-center bg-[#F8F9FA] rounded-2xl border border-gray-100">
-                          No uploaded certificates found.
-                        </div>
+                    const findCertByKind = (kind: string) =>
+                      existingCertificates.find(
+                        (c) => (c.kind || "").toLowerCase() === kind,
                       );
-                    }
 
-                    return certificatesList.map((cert: any, idx: number) => {
-                      const kindKey = (cert.kind || "").toLowerCase();
-                      const meta = certKindLabels[kindKey] || {
-                        title:
-                          cert.name ||
-                          `${cert.kind?.toUpperCase() || "Assessor"} Certificate`,
-                        subtitle: "Uploaded Certificate · Verified",
-                      };
-                      return (
-                        <div
-                          key={cert.assetId || idx}
-                          className="bg-[#F8F9FA] p-4.5 rounded-2xl border border-gray-100 flex items-center justify-between gap-4"
-                        >
-                          <div className="flex items-center gap-3.5">
-                            <div className="w-10 h-10 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center shrink-0 font-bold text-xs">
-                              <FiFileText className="w-5 h-5" />
-                            </div>
-                            <div className="flex flex-col">
-                              <span className="font-extrabold text-sm text-neutral-primary">
-                                {meta.title}
-                              </span>
-                              <span className="text-xs text-gray-400 font-medium">
-                                {meta.subtitle}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-2 shrink-0">
-                            {(["qaa", "iqm", "ev", "rpl"] as string[]).includes(
-                              kindKey,
-                            ) && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  triggerReplaceCertificate(
-                                    kindKey as ReplaceableCertKind,
-                                  )
-                                }
-                                disabled={replacingKind === kindKey}
-                                className="w-9 h-9 rounded-xl bg-gray-200/70 hover:bg-amber-50 text-gray-600 hover:text-[#FBAB2A] flex items-center justify-center transition-colors cursor-pointer shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed"
-                                title="Replace Certificate"
-                                aria-label="Replace Certificate"
-                              >
-                                <FiRefreshCw
-                                  className={`w-4.5 h-4.5 ${
-                                    replacingKind === kindKey
-                                      ? "animate-spin"
-                                      : ""
-                                  }`}
-                                />
-                              </button>
-                            )}
-
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setPreviewCertificate({
-                                  title: meta.title,
-                                  subtitle: meta.subtitle,
-                                  url: cert.url || undefined,
-                                  assetId: cert.assetId || undefined,
-                                })
-                              }
-                              className="w-9 h-9 rounded-xl bg-gray-200/70 hover:bg-[#FCE8EC] text-gray-600 hover:text-[#a31d38] flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
-                              title="Preview Certificate"
-                              aria-label="Preview Certificate"
-                            >
-                              <FiEye className="w-4.5 h-4.5" />
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    });
-                  })()}
-                </div>
-
-                {(() => {
-                    const hasRpl = assessorProfile?.certificates?.length
-                      ? assessorProfile.certificates.some((c) => c.kind === "rpl")
-                      : !!savedAssessorDetails?.rplCertificateAssetId;
                     const resume =
                       assessorProfile?.resume ??
                       (savedAssessorDetails?.resumeAssetId
                         ? { assetId: savedAssessorDetails.resumeAssetId, url: null }
                         : null);
 
-                    const rows: {
-                      kind: "rpl" | "resume";
+                    const standardSlots: Array<{
+                      kind: ReplaceableCertKind;
                       title: string;
-                      subtitle: string;
-                      asset: { assetId: string; url: string | null } | null;
-                    }[] = [
-                      ...(hasRpl
-                        ? []
-                        : [
-                            {
-                              kind: "rpl" as const,
-                              title: "RPL Assessor Certificate",
-                              subtitle: "Optional supporting document · Not uploaded",
-                              asset: null,
-                            },
-                          ]),
+                      uploadedSubtitle: string;
+                      emptySubtitle: string;
+                      asset: { assetId?: string | null; url?: string | null } | null;
+                    }> = [
+                      {
+                        kind: "qaa",
+                        title: "QAA Competency Assessor Certificate",
+                        uploadedSubtitle: "Quality Assurance Assessor · Uploaded",
+                        emptySubtitle: "Quality Assurance Assessor · Not uploaded",
+                        asset: findCertByKind("qaa") || null,
+                      },
+                      {
+                        kind: "iqm",
+                        title: "IQM Certificate",
+                        uploadedSubtitle: "Internal Quality Manager · Uploaded",
+                        emptySubtitle: "Internal Quality Manager · Not uploaded",
+                        asset: findCertByKind("iqm") || null,
+                      },
+                      {
+                        kind: "ev",
+                        title: "EV Certificate",
+                        uploadedSubtitle: "External Verifier · Uploaded",
+                        emptySubtitle: "External Verifier · Not uploaded",
+                        asset: findCertByKind("ev") || null,
+                      },
+                      {
+                        kind: "rpl",
+                        title: "RPL Assessor Certificate",
+                        uploadedSubtitle: "Supporting document · Uploaded",
+                        emptySubtitle: "Optional supporting document · Not uploaded",
+                        asset: findCertByKind("rpl") || null,
+                      },
                       {
                         kind: "resume",
                         title: "CV / Resume",
-                        subtitle: resume
-                          ? "Uploaded · Completed"
-                          : "Optional · Not uploaded",
+                        uploadedSubtitle: "Uploaded · Completed",
+                        emptySubtitle: "Optional · Not uploaded",
                         asset: resume,
                       },
                     ];
 
+                    const handledKinds = new Set(["qaa", "iqm", "ev", "rpl"]);
+                    const extraCertificates = existingCertificates.filter(
+                      (c) => !handledKinds.has((c.kind || "").toLowerCase()),
+                    );
+
                     return (
-                      <div className="flex flex-col gap-3">
-                        {rows.map((row) => (
-                          <div
-                            key={row.kind}
-                            className="bg-[#F8F9FA] p-4.5 rounded-2xl border border-gray-100 flex items-center justify-between gap-4"
-                          >
-                            <div className="flex items-center gap-3.5">
-                              <div className="w-10 h-10 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center shrink-0 font-bold text-xs">
-                                <FiFileText className="w-5 h-5" />
+                      <>
+                        {standardSlots.map((slot) => {
+                          const hasAsset = Boolean(slot.asset?.assetId || slot.asset?.url);
+                          const isBusy = replacingKind === slot.kind;
+                          return (
+                            <div
+                              key={slot.kind}
+                              className="bg-[#F8F9FA] p-4.5 rounded-2xl border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                            >
+                              <div className="flex items-center gap-3.5 min-w-0">
+                                <div className="w-10 h-10 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center shrink-0 font-bold text-xs">
+                                  <FiFileText className="w-5 h-5" />
+                                </div>
+                                <div className="flex flex-col min-w-0">
+                                  <span className="font-extrabold text-sm text-neutral-primary truncate">
+                                    {slot.title}
+                                  </span>
+                                  <span className="text-xs text-gray-400 font-medium">
+                                    {hasAsset ? slot.uploadedSubtitle : slot.emptySubtitle}
+                                  </span>
+                                </div>
                               </div>
-                              <div className="flex flex-col">
-                                <span className="font-extrabold text-sm text-neutral-primary">
-                                  {row.title}
-                                </span>
-                                <span className="text-xs text-gray-400 font-medium">
-                                  {row.subtitle}
-                                </span>
-                              </div>
-                            </div>
 
-                            <div className="flex items-center gap-2 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => triggerReplaceCertificate(row.kind)}
-                                disabled={replacingKind === row.kind}
-                                className="w-9 h-9 rounded-xl bg-gray-200/70 hover:bg-amber-50 text-gray-600 hover:text-[#FBAB2A] flex items-center justify-center transition-colors cursor-pointer shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed"
-                                title={row.asset ? "Replace" : "Upload"}
-                                aria-label={`${row.asset ? "Replace" : "Upload"} ${row.title}`}
-                              >
-                                {row.asset ? (
-                                  <FiRefreshCw
-                                    className={`w-4.5 h-4.5 ${
-                                      replacingKind === row.kind ? "animate-spin" : ""
-                                    }`}
-                                  />
-                                ) : (
-                                  <FiUpload
-                                    className={`w-4.5 h-4.5 ${
-                                      replacingKind === row.kind ? "animate-pulse" : ""
-                                    }`}
-                                  />
-                                )}
-                              </button>
-
-                              {row.asset && (
+                              <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                                 <button
                                   type="button"
-                                  onClick={() =>
-                                    setPreviewCertificate({
-                                      title: row.title,
-                                      subtitle: row.subtitle,
-                                      url: row.asset?.url || undefined,
-                                      assetId: row.asset?.assetId || undefined,
-                                    })
-                                  }
-                                  className="w-9 h-9 rounded-xl bg-gray-200/70 hover:bg-[#FCE8EC] text-gray-600 hover:text-[#a31d38] flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
-                                  title="Preview"
-                                  aria-label={`Preview ${row.title}`}
+                                  onClick={() => triggerReplaceCertificate(slot.kind)}
+                                  disabled={isBusy}
+                                  className={`px-3.5 h-9 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed ${
+                                    hasAsset
+                                      ? "bg-gray-200/70 hover:bg-amber-50 text-gray-700 hover:text-[#FBAB2A]"
+                                      : "bg-[#fbab2a] hover:bg-[#e89b1f] text-white"
+                                  }`}
+                                  title={hasAsset ? `Replace ${slot.title}` : `Upload ${slot.title}`}
+                                  aria-label={`${hasAsset ? "Replace" : "Upload"} ${slot.title}`}
                                 >
-                                  <FiEye className="w-4.5 h-4.5" />
+                                  {hasAsset ? (
+                                    <>
+                                      <FiRefreshCw
+                                        className={`w-3.5 h-3.5 ${isBusy ? "animate-spin" : ""}`}
+                                      />
+                                      <span>{isBusy ? "Uploading..." : "Replace"}</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <FiUpload
+                                        className={`w-3.5 h-3.5 ${isBusy ? "animate-pulse" : ""}`}
+                                      />
+                                      <span>{isBusy ? "Uploading..." : "Upload"}</span>
+                                    </>
+                                  )}
                                 </button>
-                              )}
+
+                                {hasAsset && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setPreviewCertificate({
+                                        title: slot.title,
+                                        subtitle: slot.uploadedSubtitle,
+                                        url: slot.asset?.url || undefined,
+                                        assetId: slot.asset?.assetId || undefined,
+                                      })
+                                    }
+                                    className="w-9 h-9 rounded-xl bg-gray-200/70 hover:bg-[#FCE8EC] text-gray-600 hover:text-[#a31d38] flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
+                                    title={`Preview ${slot.title}`}
+                                    aria-label={`Preview ${slot.title}`}
+                                  >
+                                    <FiEye className="w-4.5 h-4.5" />
+                                  </button>
+                                )}
+                              </div>
                             </div>
-                          </div>
-                        ))}
-                      </div>
+                          );
+                        })}
+
+                        {extraCertificates.map((cert, idx) => {
+                          const certName =
+                            "name" in cert && typeof cert.name === "string"
+                              ? cert.name
+                              : undefined;
+                          const title =
+                            certName ||
+                            `${cert.kind?.toUpperCase() || "Assessor"} Certificate`;
+                          const subtitle = "Uploaded Certificate · Verified";
+                          return (
+                            <div
+                              key={cert.assetId || `extra-${idx}`}
+                              className="bg-[#F8F9FA] p-4.5 rounded-2xl border border-gray-100 flex items-center justify-between gap-4"
+                            >
+                              <div className="flex items-center gap-3.5 min-w-0">
+                                <div className="w-10 h-10 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center shrink-0 font-bold text-xs">
+                                  <FiFileText className="w-5 h-5" />
+                                </div>
+                                <div className="flex flex-col min-w-0">
+                                  <span className="font-extrabold text-sm text-neutral-primary truncate">
+                                    {title}
+                                  </span>
+                                  <span className="text-xs text-gray-400 font-medium">
+                                    {subtitle}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setPreviewCertificate({
+                                    title,
+                                    subtitle,
+                                    url: cert.url || undefined,
+                                    assetId: cert.assetId || undefined,
+                                  })
+                                }
+                                className="w-9 h-9 rounded-xl bg-gray-200/70 hover:bg-[#FCE8EC] text-gray-600 hover:text-[#a31d38] flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0"
+                                title="Preview Certificate"
+                                aria-label="Preview Certificate"
+                              >
+                                <FiEye className="w-4.5 h-4.5" />
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </>
                     );
                   })()}
+                </div>
 
                 <input
                   ref={replaceFileInputRef}
@@ -1329,7 +1372,7 @@ export const AssessorSettingsView: React.FC = () => {
                 <div className="flex flex-col gap-3.5">
                   <div className="flex flex-col gap-1.5 relative">
                     <label className="text-text-dark font-medium text-xs leading-[1.4] select-none">
-                      Password
+                      Current Password
                     </label>
                     <div className="relative w-full">
                       <input
@@ -1427,12 +1470,14 @@ export const AssessorSettingsView: React.FC = () => {
                 <div className="flex justify-end mt-2">
                   <Button
                     type="submit"
+                    loading={changePasswordMutation.isPending}
+                    disabled={changePasswordMutation.isPending}
                     variant="amber"
                     size="md"
                     rightIcon={<FiSave className="w-4 h-4" />}
                     className="px-8 h-11 text-white font-bold text-sm bg-[#fbab2a] hover:bg-[#e89b1f] rounded-xl shadow-lg cursor-pointer whitespace-nowrap"
                   >
-                    Change Password
+                    {changePasswordMutation.isPending ? "Saving..." : "Change Password"}
                   </Button>
                 </div>
               </form>

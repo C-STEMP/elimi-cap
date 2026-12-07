@@ -25,6 +25,7 @@ import type { InterviewForm } from "@/src/features/shared/applications/api/types
 interface CandidateInterviewFormModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onSigned?: () => void;
   applicationId: string;
   formType: "records" | "assessment_grid" | "practical_observation" | "skill_demonstration";
   formTitle: string;
@@ -38,6 +39,7 @@ export const CandidateInterviewFormModal: React.FC<
 > = ({
   isOpen,
   onClose,
+  onSigned,
   applicationId,
   formType,
   formTitle,
@@ -158,6 +160,7 @@ export const CandidateInterviewFormModal: React.FC<
       }
       toast({ type: "success", title: "Signature Appended", description: "You have successfully signed this assessment form." });
       handleClose();
+      onSigned?.();
     } catch (err: any) {
       toast({ type: "error", title: "Signoff Failed", description: err?.message || "Failed to sign assessment form." });
     }

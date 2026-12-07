@@ -15,12 +15,13 @@ interface Props {
   onToggleSelect: (id: string) => void;
   onSelectInterview?: (item: InterviewRowData) => void;
   onSetViewing: (item: InterviewRowData) => void;
+  onEditInterview?: (item: InterviewRowData) => void;
 }
 
 export const InterviewListTable: React.FC<Props> = ({
   filteredInterviews, isLoadingInterviews, viewMode,
   selectedInterviewIds, onToggleSelectAll, onToggleSelect,
-  onSelectInterview, onSetViewing,
+  onSelectInterview, onSetViewing, onEditInterview,
 }) => {
   const { pageItems, pagination } = usePagination(filteredInterviews);
 
@@ -62,16 +63,30 @@ export const InterviewListTable: React.FC<Props> = ({
                     <span className="text-xs text-gray-500">IV: {item.internalVerifier}</span>
                     <span className="text-xs text-gray-400">Created: {item.createdAt}</span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleView(item);
-                    }}
-                    className="text-xs text-black font-bold underline hover:text-[#a31d38] cursor-pointer mt-auto self-start"
-                  >
-                    View
-                  </button>
+                  <div className="flex items-center gap-3 mt-auto self-start">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleView(item);
+                      }}
+                      className="text-xs text-black font-bold underline hover:text-[#a31d38] cursor-pointer"
+                    >
+                      View
+                    </button>
+                    {onEditInterview && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onEditInterview(item);
+                        }}
+                        className="text-xs text-[#a31d38] font-bold underline hover:text-[#8b182e] cursor-pointer"
+                      >
+                        Edit
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))
             : <div className="col-span-full p-8 text-center text-gray-400">No interviews found.</div>}
@@ -125,16 +140,30 @@ export const InterviewListTable: React.FC<Props> = ({
                     </td>
                     <td className="p-4 text-gray-600">{item.createdAt}</td>
                     <td className="p-4 text-right">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleView(item);
-                        }}
-                        className="font-semibold text-black underline underline-offset-2 hover:text-primary cursor-pointer"
-                      >
-                        View
-                      </button>
+                      <div className="inline-flex items-center justify-end gap-3">
+                        {onEditInterview && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onEditInterview(item);
+                            }}
+                            className="font-semibold text-[#a31d38] underline underline-offset-2 hover:text-[#8b182e] cursor-pointer"
+                          >
+                            Edit
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleView(item);
+                          }}
+                          className="font-semibold text-black underline underline-offset-2 hover:text-primary cursor-pointer"
+                        >
+                          View
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))

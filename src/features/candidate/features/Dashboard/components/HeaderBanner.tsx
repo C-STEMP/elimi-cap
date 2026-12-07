@@ -10,6 +10,7 @@ import React, { useState } from "react";
 import {
   FiBell,
   FiChevronLeft,
+  FiChevronRight,
   FiLogOut,
   FiMenu,
   FiPlus,
@@ -311,7 +312,12 @@ export const HeaderBanner: React.FC<HeaderBannerProps> = ({
                 <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs lg:text-sm text-white/90 font-normal flex-wrap">
                   {breadcrumbs.map((crumb, idx) => (
                     <React.Fragment key={crumb.label}>
-                      {idx > 0 && <span className="text-white/60">&gt;</span>}
+                      {idx > 0 && (
+                        <FiChevronRight
+                          className="w-3.5 h-3.5 text-white/60 shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
                       {crumb.onClick ? (
                         <button
                           type="button"

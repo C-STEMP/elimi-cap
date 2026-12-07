@@ -269,7 +269,7 @@ export const Section04BMethodsQuality: React.FC<Section04BMethodsQualityProps> =
                         type="button"
                         disabled={readOnly}
                         onClick={() => updateAction(act.id, { achieved: !act.achieved })}
-                        className={`text-xs font-bold capitalize px-2 py-0.5 rounded-full disabled:opacity-70 ${act.achieved ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}
+                        className={`text-xs font-bold capitalize px-2 py-0.5 rounded-full whitespace-nowrap disabled:opacity-70 ${act.achieved ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}
                       >
                         {act.achieved ? "Yes" : "No"}
                       </button>

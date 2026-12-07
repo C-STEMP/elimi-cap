@@ -342,7 +342,7 @@ export const AssessorApplicationStagesList: React.FC<
           ? `Started on: ${formatFriendlyDate(folderStageRow.enteredAt)}`
           : "—",
       actionButton: {
-        label: "Evidence Vault",
+        label: "View Evidence",
         variant: "evidence_vault",
         onClick: onOpenEvidenceVault,
       },
