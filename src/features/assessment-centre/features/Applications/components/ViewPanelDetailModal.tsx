@@ -2,19 +2,23 @@
 
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiX, FiUser, FiCalendar, FiFileText } from "react-icons/fi";
+import { FiX, FiUser, FiCalendar, FiFileText, FiEdit2, FiTrash2 } from "react-icons/fi";
 import type { PanelRowData } from "../utils/appViewHelpers";
 
 interface ViewPanelDetailModalProps {
   isOpen: boolean;
   panel: PanelRowData | null;
   onClose: () => void;
+  onEdit?: (panel: PanelRowData) => void;
+  onDelete?: (panel: PanelRowData) => void;
 }
 
 export const ViewPanelDetailModal: React.FC<ViewPanelDetailModalProps> = ({
   isOpen,
   panel,
   onClose,
+  onEdit,
+  onDelete,
 }) => {
   if (!isOpen || !panel) return null;
 
@@ -123,11 +127,39 @@ export const ViewPanelDetailModal: React.FC<ViewPanelDetailModalProps> = ({
             </div>
           </div>
 
-          <div className="mt-6 flex justify-end">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2.5 pt-2">
+            <div className="flex items-center gap-2">
+              {onEdit && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onEdit(panel);
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-white font-semibold text-xs sm:text-sm cursor-pointer transition-colors inline-flex items-center gap-1.5"
+                >
+                  <FiEdit2 className="w-3.5 h-3.5" />
+                  <span>Edit Members</span>
+                </button>
+              )}
+              {onDelete && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onDelete(panel);
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-[#FCE8EC] hover:bg-[#FAD1D8] text-[#A31D38] font-semibold text-xs sm:text-sm cursor-pointer transition-colors inline-flex items-center gap-1.5"
+                >
+                  <FiTrash2 className="w-3.5 h-3.5" />
+                  <span>Delete</span>
+                </button>
+              )}
+            </div>
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs sm:text-sm cursor-pointer transition-colors"
+              className="px-6 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs sm:text-sm cursor-pointer transition-colors ml-auto"
             >
               Close
             </button>

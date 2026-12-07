@@ -1,10 +1,11 @@
 "use client";
 
+import { useGetApplications } from "@/features/assessment-centre/features/Applications/hooks";
+import { TablePagination } from "@/src/components/ui/table-pagination";
+import { getApplicationLevelLabel } from "@/src/features/shared/applications/utils/rplTradeLevel";
+import { usePagination } from "@/src/lib/hooks/usePagination";
 import React from "react";
 import { FiChevronRight } from "react-icons/fi";
-import { TablePagination } from "@/src/components/ui/table-pagination";
-import { usePagination } from "@/src/lib/hooks/usePagination";
-import { useGetApplications } from "@/features/assessment-centre/features/Applications/hooks";
 
 interface TableProps {
   onViewAll?: () => void;
@@ -15,9 +16,6 @@ export const PendingApplicationsTable: React.FC<TableProps> = ({
   onViewAll,
   onViewApplication,
 }) => {
-  // "Pending" means submitted and awaiting centre review — not an
-  // unsubmitted draft, which has no backend workflow state and can't be
-  // reviewed (approving one fails with "Application has no workflow state").
   const { data: remotePending, isLoading } = useGetApplications({
     status: "in_progress",
     stage: "application_form",
@@ -32,6 +30,7 @@ export const PendingApplicationsTable: React.FC<TableProps> = ({
         `${rawApp.candidate?.firstName || ""} ${rawApp.candidate?.lastName || ""}`.trim() ||
         "Candidate",
       trade: rawApp.trade?.name || app.type || "General",
+      level: getApplicationLevelLabel(rawApp),
       assessmentType: app.type || "RPL",
       status: "Pending",
       submittedAt: rawApp.submittedAt
@@ -68,6 +67,7 @@ export const PendingApplicationsTable: React.FC<TableProps> = ({
                 Candidate Name
               </th>
               <th className="p-3.5 whitespace-nowrap">Trade</th>
+              <th className="p-3.5 whitespace-nowrap">Level</th>
               <th className="p-3.5 whitespace-nowrap">Assessment Type</th>
               <th className="p-3.5 whitespace-nowrap">Status</th>
               <th className="p-3.5 whitespace-nowrap">Submitted at</th>
@@ -80,7 +80,7 @@ export const PendingApplicationsTable: React.FC<TableProps> = ({
             {isLoading ? (
               Array.from({ length: 4 }).map((_, i) => (
                 <tr key={i} className="animate-pulse">
-                  {Array.from({ length: 6 }).map((__, j) => (
+                  {Array.from({ length: 7 }).map((__, j) => (
                     <td key={j} className="p-3.5">
                       <div className="h-3.5 bg-gray-200 rounded w-24" />
                     </td>
@@ -94,12 +94,17 @@ export const PendingApplicationsTable: React.FC<TableProps> = ({
                   onClick={() => onViewApplication?.(app.id)}
                   className="hover:bg-input-bg transition-colors border-4 border-input-bg cursor-pointer group"
                 >
-                  <td className="p-3.5 text-[#12312B] font-semibold group-hover:text-[#a31d38] transition-colors">{app.candidateName}</td>
+                  <td className="p-3.5 text-[#12312B] font-semibold group-hover:text-[#a31d38] transition-colors">
+                    {app.candidateName}
+                  </td>
                   <td className="p-3.5 text-[#12312B]">{app.trade}</td>
+                  <td className="p-3.5 text-[#12312B] whitespace-nowrap">
+                    {app.level || "—"}
+                  </td>
                   <td className="p-3.5 text-[#12312B]">{app.assessmentType}</td>
-                  <td className="p-3.5">
+                  <td className="p-3.5 whitespace-nowrap">
                     <span
-                      className={`font-semibold px-3 py-1 rounded-full text-xs inline-block ${
+                      className={`font-semibold px-3 py-1 rounded-full text-xs inline-block whitespace-nowrap ${
                         app.status?.toLowerCase() === "submitted" ||
                         app.status?.toLowerCase() === "completed" ||
                         app.status?.toLowerCase() === "approved"
@@ -128,7 +133,7 @@ export const PendingApplicationsTable: React.FC<TableProps> = ({
             ) : (
               <tr>
                 <td
-                  colSpan={6}
+                  colSpan={7}
                   className="p-8 text-center text-gray-400 font-normal"
                 >
                   No pending applications found.

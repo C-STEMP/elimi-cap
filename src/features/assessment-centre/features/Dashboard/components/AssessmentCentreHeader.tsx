@@ -10,12 +10,12 @@ import {
   FiFlag,
   FiUser,
   FiUsers,
-  FiDollarSign,
   FiMenu,
   FiX,
   FiChevronDown,
   FiPlus,
 } from "react-icons/fi";
+import { TbCurrencyNaira } from "react-icons/tb";
 import { formatCurrency } from "@/src/utils/currency";
 import { Logo } from "@/src/components/ui/logo";
 import { Avatar } from "@/src/components/ui/avatar";
@@ -38,6 +38,7 @@ import { useGetOnboarding } from "@/src/features/assessment-centre/features/Onbo
 import { useAppSelector } from "@/src/store/hooks";
 
 import { getPermittedTabs } from "@/features/assessment-centre/utils/rbac";
+import { isDraftApplication } from "@/src/features/shared/applications/utils/applicationStatusDisplay";
 
 interface HeaderProps {
   activeTab: AssessmentCentreTab;
@@ -95,7 +96,9 @@ export const AssessmentCentreHeader: React.FC<HeaderProps> = ({
   const { data: wallet } = useGetCentreWallet();
   const { data: centreProfile } = useGetCentreProfile();
 
-  const nonDraftApplications = applications.filter((app) => app.status !== "draft");
+  const nonDraftApplications = applications.filter(
+    (app) => !isDraftApplication(app),
+  );
   const totalAppsCount = isApplicationsFetched
     ? nonDraftApplications.length
     : (dashboardData?.kpis?.applications ??
@@ -143,7 +146,7 @@ export const AssessmentCentreHeader: React.FC<HeaderProps> = ({
     },
     {
       id: "total-assessors",
-      label: "Total Quality Assurance",
+      label: "Total Quality Assurers",
       count: totalAssessorsCount.toLocaleString(),
       unit: "quality assurers",
       icon: "flag",
@@ -151,9 +154,9 @@ export const AssessmentCentreHeader: React.FC<HeaderProps> = ({
     },
     {
       id: "total-staffs",
-      label: "Total Staffs",
+      label: "Total Staff",
       count: totalStaffCount.toLocaleString(),
-      unit: "staffs",
+      unit: "staff",
       icon: "user",
       tab: "staff",
     },
@@ -195,7 +198,7 @@ export const AssessmentCentreHeader: React.FC<HeaderProps> = ({
       case "users":
         return <FiUsers className="w-5 h-5 text-white/90" />;
       case "money":
-        return <FiDollarSign className="w-5 h-5 text-white/90" />;
+        return <TbCurrencyNaira className="w-5 h-5 text-white/90" />;
       default:
         return <FiClipboard className="w-5 h-5 text-white/90" />;
     }

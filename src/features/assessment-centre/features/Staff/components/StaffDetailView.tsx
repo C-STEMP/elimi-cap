@@ -13,6 +13,7 @@ import { StaffStatusModal, StaffStatusModalMode } from "./StaffStatusModal";
 import { ASSETS_URL } from "@/assets";
 import { TablePagination } from "@/src/components/ui/table-pagination";
 import { usePagination } from "@/src/lib/hooks/usePagination";
+import { isDraftApplication } from "@/src/features/shared/applications/utils/applicationStatusDisplay";
 
 interface StaffDetailViewProps {
   staffId: string;
@@ -67,7 +68,9 @@ export const StaffDetailView: React.FC<StaffDetailViewProps> = ({
   const staffEmail = staffDetail?.email || "";
   const isDeactivated = staffDetail?.status === "inactive";
 
-  const applications = staffApps.map((app: any) => ({
+  const applications = staffApps
+    .filter((app: any) => !isDraftApplication(app))
+    .map((app: any) => ({
     id: app.id,
     candidateName:
       app.candidate?.name ||
@@ -106,25 +109,25 @@ export const StaffDetailView: React.FC<StaffDetailViewProps> = ({
     switch (status) {
       case "Ongoing":
         return (
-          <span className="bg-[#FEF3C7] text-[#D97706] font-medium px-4 py-1 rounded-full text-xs inline-block">
+          <span className="bg-[#FEF3C7] text-[#D97706] font-medium px-4 py-1 rounded-full text-xs inline-block whitespace-nowrap">
             Ongoing
           </span>
         );
       case "Certified":
         return (
-          <span className="bg-[#1E7F4C]/20 text-[#1E7F4C] font-medium px-4 py-1 rounded-full text-xs inline-block">
+          <span className="bg-[#1E7F4C]/20 text-[#1E7F4C] font-medium px-4 py-1 rounded-full text-xs inline-block whitespace-nowrap">
             Certified
           </span>
         );
       case "Archived":
         return (
-          <span className="bg-[#E5E7EB] text-[#4B5563] font-medium px-4 py-1 rounded-full text-xs inline-block">
+          <span className="bg-[#E5E7EB] text-[#4B5563] font-medium px-4 py-1 rounded-full text-xs inline-block whitespace-nowrap">
             Archived
           </span>
         );
       default:
         return (
-          <span className="bg-[#FEF3C7] text-[#D97706] font-medium px-4 py-1 rounded-full text-xs inline-block">
+          <span className="bg-[#FEF3C7] text-[#D97706] font-medium px-4 py-1 rounded-full text-xs inline-block whitespace-nowrap">
             {status}
           </span>
         );

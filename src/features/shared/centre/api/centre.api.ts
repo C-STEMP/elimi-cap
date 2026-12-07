@@ -1,4 +1,5 @@
 import { capFetch, capFetchAll } from "@/src/lib/api/cap";
+import { formatEventLocation } from "@/src/lib/utils/address";
 import type {
   PersonalDetails,
   ContactInformation,
@@ -190,6 +191,12 @@ export interface CentreAssessorApplication {
     id: string;
     name: string;
   };
+  qualificationLevelId?: string | null;
+  qualificationLevel?: {
+    id: string;
+    level: number;
+    purpose?: string | null;
+  } | null;
   currentStageKey?: string;
   roles?: CentreAssessorAssignmentRole[];
   evidenceSummary?: { approved: number; total: number } | null;
@@ -1137,10 +1144,14 @@ function normalizeCentreInduction(raw: any): CentreInduction {
     };
   }
   const resolvedTitle = raw.title || raw.name || "Induction Session";
+  const resolvedLocation = raw.location
+    ? formatEventLocation(raw.location)
+    : raw.location;
   return {
     ...raw,
     name: resolvedTitle,
     title: resolvedTitle,
+    location: resolvedLocation,
     attendees: Array.isArray(raw.attendees) ? raw.attendees : [],
   };
 }

@@ -358,7 +358,7 @@ export function useApplicationDetailsState(id?: string) {
   );
 
   return {
-    apiApp: effectiveApiApp, application, isLoading, isDraft, isWithdrawn, canWithdraw, isWithdrawing: withdrawApplication.isPending,
+    apiApp: effectiveApiApp, application, stagesData, isLoading, isDraft, isWithdrawn, canWithdraw, isWithdrawing: withdrawApplication.isPending,
     isPaymentPaid, isAppFormApproved, isPaymentUnlocked, paymentAmountText, stages, activeInterviewSchedule: interviewSchedule,
     applicationEvents,
     isInterviewScheduled, isAtInterviewStage, facilitatorData, activePaymentModal, paymentErrorInfo,

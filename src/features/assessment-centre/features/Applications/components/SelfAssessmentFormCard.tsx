@@ -4,6 +4,7 @@ import React from "react";
 import Image from "next/image";
 import { ASSETS_URL } from "@/assets";
 import { Avatar } from "@/src/components/ui/avatar";
+import { formatPhoneNumber } from "@/src/lib/utils/phone";
 
 interface Props {
   resolvedPassportUrl: string;
@@ -51,7 +52,7 @@ export const SelfAssessmentFormCard: React.FC<Props> = ({
               ["Full Name:", resolvedFullName],
               ["Date of Birth:", personalDetails?.dob ? new Date(personalDetails.dob).toLocaleDateString("en-GB") : "------"],
               ["Address:", residentialAddress?.address || [residentialAddress?.lga, residentialAddress?.state, residentialAddress?.country].filter(Boolean).join(", ") || "------"],
-              ["Phone Number:", contactInfo?.phoneNumber?.number ? `${contactInfo.phoneNumber.countryCode || "+234"} ${contactInfo.phoneNumber.number}` : "------"],
+              ["Phone Number:", formatPhoneNumber(contactInfo?.phoneNumber) || "------"],
               ["Email Address:", contactInfo?.emailAddress || "------"],
             ].map(([label, val]) => (
               <div key={label} className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 border-b border-gray-200/70 pb-1.5">

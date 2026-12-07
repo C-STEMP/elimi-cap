@@ -5,6 +5,7 @@ import { FiVideo, FiMapPin, FiTrash2 } from "react-icons/fi";
 import type { InductionRowData } from "./ViewInductionDetailModal";
 import { TablePagination } from "@/src/components/ui/table-pagination";
 import { usePagination } from "@/src/lib/hooks/usePagination";
+import { formatEventLocation } from "@/src/lib/utils/address";
 
 interface Props {
   filteredInductions: InductionRowData[];
@@ -84,7 +85,7 @@ export const InductionListTable: React.FC<Props> = ({
                     <span className="text-xs text-gray-500 truncate">
                       {isVirtualMode(item.mode)
                         ? `Link: ${item.link || "—"}`
-                        : `Location: ${item.location || "Centre Address"}`}
+                        : `Location: ${formatEventLocation(item.location) || "Centre Address"}`}
                     </span>
                     <span className="text-xs text-gray-400">
                       Created: {item.createdAt}
@@ -212,7 +213,7 @@ export const InductionListTable: React.FC<Props> = ({
                     <td className="p-4 text-gray-600 max-w-xs truncate">
                       {isVirtualMode(item.mode)
                         ? item.link || "—"
-                        : item.location || "Centre Address"}
+                        : formatEventLocation(item.location) || "Centre Address"}
                     </td>
                     <td className="p-4 text-gray-600">{item.createdAt}</td>
                     <td className="p-4 text-right">

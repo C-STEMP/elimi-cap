@@ -13,6 +13,7 @@ import {
 } from "react-icons/fi";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
+import { toPhoneInputValue } from "@/src/lib/utils/phone";
 import Image from "next/image";
 import { ASSETS_URL } from "@/assets";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -187,7 +188,7 @@ export const RPLReviewSubmit: React.FC<RPLReviewSubmitProps> = ({
       if (!personalInfo.dob && pd?.dob) patch.dob = pd.dob;
       if (!personalInfo.gender && pd?.gender) patch.gender = pd.gender;
       if (!personalInfo.nationality && pd?.nationality) patch.nationality = pd.nationality;
-      if (!personalInfo.phoneNumber && ci?.phoneNumber?.number) patch.phoneNumber = ci.phoneNumber.number;
+      if (!personalInfo.phoneNumber && ci?.phoneNumber?.number) patch.phoneNumber = toPhoneInputValue(ci.phoneNumber);
       if (!personalInfo.email && (ci?.emailAddress || user?.email)) patch.email = ci?.emailAddress || user?.email;
       if (!personalInfo.country && ra?.country) patch.country = ra.country;
       if (!personalInfo.state && ra?.state) patch.state = ra.state;
@@ -229,7 +230,7 @@ export const RPLReviewSubmit: React.FC<RPLReviewSubmitProps> = ({
     if (!personalInfo.dob && appPd?.dob) pPatch.dob = appPd.dob;
     if (!personalInfo.gender && appPd?.gender) pPatch.gender = appPd.gender;
     if (!personalInfo.nationality && appPd?.nationality) pPatch.nationality = appPd.nationality;
-    if (!personalInfo.phoneNumber && appCi?.phoneNumber?.number) pPatch.phoneNumber = appCi.phoneNumber.number;
+    if (!personalInfo.phoneNumber && appCi?.phoneNumber?.number) pPatch.phoneNumber = toPhoneInputValue(appCi.phoneNumber);
     if (!personalInfo.email && appCi?.emailAddress) pPatch.email = appCi.emailAddress;
     if (!personalInfo.country && appRa?.country) pPatch.country = appRa.country;
     if (!personalInfo.state && appRa?.state) pPatch.state = appRa.state;

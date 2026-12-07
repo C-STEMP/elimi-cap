@@ -11,6 +11,8 @@ import { TablePagination } from "@/src/components/ui/table-pagination";
 import { DEFAULT_PAGE_SIZE, usePagination } from "@/src/lib/hooks/usePagination";
 import { getRejectionReason } from "@/src/utils/rejection";
 import { CancelOnboardingAction } from "@/src/features/shared/onboarding/components/CancelOnboardingButton";
+import { getApplicationLevelLabel } from "@/src/features/shared/applications/utils/rplTradeLevel";
+import { isDraftApplication } from "@/src/features/shared/applications/utils/applicationStatusDisplay";
 
 interface AssessorOverviewViewProps {
   onViewAllApplications: () => void;
@@ -55,7 +57,13 @@ export const AssessorOverviewView: React.FC<AssessorOverviewViewProps> = ({
     }
   };
 
-  const { pageItems: applications, pagination } = usePagination(allApplications);
+  const nonDraftApplications = React.useMemo(
+    () => allApplications.filter((a) => !isDraftApplication(a)),
+    [allApplications],
+  );
+  const { pageItems: applications, pagination } = usePagination(
+    nonDraftApplications,
+  );
 
   const accreditationRejected =
     assessorProfile?.status === "rejected" ||
@@ -195,6 +203,7 @@ export const AssessorOverviewView: React.FC<AssessorOverviewViewProps> = ({
               <tr className="border-b border-gray-100 text-xs font-semibold text-gray-400 uppercase tracking-wider">
                 <th className="p-3.5">Candidate Name</th>
                 <th className="p-3.5">Trade</th>
+                <th className="p-3.5">Level</th>
                 <th className="p-3.5">Assessment Type</th>
                 <th className="p-3.5">Evidences</th>
                 <th className="p-3.5">Status</th>
@@ -204,7 +213,7 @@ export const AssessorOverviewView: React.FC<AssessorOverviewViewProps> = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50 text-xs sm:text-sm">
-              {Array.from({ length: DEFAULT_PAGE_SIZE }).map((_, i) => (
+              {Array.from({ length: Math.min(DEFAULT_PAGE_SIZE, 10) }).map((_, i) => (
                 <tr key={i} className="animate-pulse">
                   <td className="p-3.5">
                     <div className="flex items-center gap-2.5">
@@ -212,7 +221,7 @@ export const AssessorOverviewView: React.FC<AssessorOverviewViewProps> = ({
                       <div className="h-3.5 bg-gray-200 rounded w-24" />
                     </div>
                   </td>
-                  {Array.from({ length: 5 }).map((__, j) => (
+                  {Array.from({ length: 7 }).map((__, j) => (
                     <td key={j} className="p-3.5">
                       <div className="h-3.5 bg-gray-100 rounded w-16" />
                     </td>
@@ -232,6 +241,7 @@ export const AssessorOverviewView: React.FC<AssessorOverviewViewProps> = ({
               <tr className="border-b border-gray-100 text-xs font-semibold text-gray-400 uppercase tracking-wider">
                 <th className="p-3.5">Candidate Name</th>
                 <th className="p-3.5">Trade</th>
+                <th className="p-3.5">Level</th>
                 <th className="p-3.5">Assessment Type</th>
                 <th className="p-3.5">Evidences</th>
                 <th className="p-3.5">Status</th>
@@ -280,6 +290,9 @@ export const AssessorOverviewView: React.FC<AssessorOverviewViewProps> = ({
                       </div>
                     </td>
                     <td className="p-3.5 text-gray-600">{tradeName}</td>
+                    <td className="p-3.5 text-gray-600 whitespace-nowrap">
+                      {getApplicationLevelLabel(rawApp) || "—"}
+                    </td>
                     <td className="p-3.5 text-gray-600 font-medium">{app.type || "RPL"}</td>
                     <td className="p-3.5">
                       {rawApp.evidenceSummary &&
@@ -302,14 +315,14 @@ export const AssessorOverviewView: React.FC<AssessorOverviewViewProps> = ({
                         <span className="text-xs text-gray-400">—</span>
                       )}
                     </td>
-                    <td className="p-3.5">
+                    <td className="p-3.5 whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${s.className}`}
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap ${s.className}`}
                       >
                         {s.label}
                       </span>
                     </td>
-                    <td className="p-3.5 text-gray-500 text-xs capitalize">
+                    <td className="p-3.5 text-gray-500 text-xs capitalize whitespace-nowrap">
                       {rawApp.currentStageKey ? rawApp.currentStageKey.replace(/_/g, " ") : "—"}
                     </td>
                     <td className="p-3.5 text-gray-500 text-xs">

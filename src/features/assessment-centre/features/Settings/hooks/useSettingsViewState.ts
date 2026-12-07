@@ -4,6 +4,7 @@ import React, { useRef, useState, useMemo, useEffect } from "react";
 import { useToast } from "@/src/components/ui/toast";
 import { useCountryStateCity } from "@/src/lib/hooks/useCountryStateCity";
 import { formatToIsoDate } from "@/src/lib/validation";
+import { toApiPhoneNumber, toPhoneInputValue } from "@/src/lib/utils/phone";
 import { useOnboarding } from "@/features/assessment-centre/features/Onboarding/hooks";
 import {
   useGetCentrePricing,
@@ -194,7 +195,7 @@ export function useSettingsViewState() {
       if (pd?.gender) setGender(pd.gender);
       if (pd?.nationality) setNationality(pd.nationality);
       if (ci?.emailAddress) setProfileEmail(ci.emailAddress);
-      if (ci?.phoneNumber?.number) setProfilePhone(ci.phoneNumber.number);
+      if (ci?.phoneNumber?.number) setProfilePhone(toPhoneInputValue(ci.phoneNumber));
       if (ra?.country) setProfileCountry(ra.country);
       if (ra?.state) setProfileState(ra.state);
       if (ra?.lga) setProfileLga(ra.lga);
@@ -209,7 +210,7 @@ export function useSettingsViewState() {
       if (centreProfile.address?.lga) setCentreLga(centreProfile.address.lga);
       if (centreProfile.address?.address) setCentreStreet(centreProfile.address.address);
       if (centreProfile.supportContact?.emailAddress) setSupportEmail(centreProfile.supportContact.emailAddress);
-      if (centreProfile.supportContact?.phoneNumber?.number) setSupportPhone(centreProfile.supportContact.phoneNumber.number);
+      if (centreProfile.supportContact?.phoneNumber?.number) setSupportPhone(toPhoneInputValue(centreProfile.supportContact.phoneNumber));
       if (centreProfile.accountDetails?.bank) setBank(centreProfile.accountDetails.bank);
       if (centreProfile.accountDetails?.accountNo) setAccountNumber(centreProfile.accountDetails.accountNo);
       if (centreProfile.accountDetails?.nameOfAccount) setAccountName(centreProfile.accountDetails.nameOfAccount);
@@ -248,7 +249,7 @@ export function useSettingsViewState() {
         personalDetails: !(meProfile?.identityVerified || authUser?.isVerified)
           ? { firstName, lastName, middleName: middleName?.trim() || undefined, dob: formatToIsoDate(dob) || "2000-01-01", gender, nationality }
           : undefined,
-        contactInformation: { emailAddress: profileEmail, phoneNumber: { countryCode: "+234", number: profilePhone } },
+        contactInformation: { emailAddress: profileEmail, phoneNumber: toApiPhoneNumber(profilePhone) },
         residentialAddress: { country: profileCountry, state: profileState, lga: profileLga, address: profileStreet },
       },
       {
@@ -265,7 +266,7 @@ export function useSettingsViewState() {
       {
         name: centreName,
         address: { country: centreCountry, state: centreState, lga: centreLga, address: centreStreet },
-        supportContact: { emailAddress: supportEmail, phoneNumber: { countryCode: "+234", number: supportPhone } },
+        supportContact: { emailAddress: supportEmail, phoneNumber: toApiPhoneNumber(supportPhone) },
         accountDetails: { bank, accountNo: accountNumber, nameOfAccount: accountName },
         tradeIds: selectedTradeIds,
         certificateAssetId: certificateAssetId || undefined,

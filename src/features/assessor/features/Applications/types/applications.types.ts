@@ -17,6 +17,7 @@ export interface AssessorApplicationRecord {
   candidatePhotoUrl?: string | null;
   currentStageKey?: string;
   trade: string;
+  level?: string | null;
   assessmentType: "RPL" | "NSQ" | string;
   status: AssessorApplicationStatus;
   evidenceSummary?: { approved: number; total: number } | null;

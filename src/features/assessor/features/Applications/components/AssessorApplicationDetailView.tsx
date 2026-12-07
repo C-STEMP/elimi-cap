@@ -2,6 +2,7 @@
 
 import { useToast } from "@/src/components/ui/toast";
 import { RplIvDossierModal } from "@/src/features/shared/applications/components/RplIvDossierModal";
+import { RplAssessmentProgressCard } from "@/src/features/shared/applications/components/RplAssessmentProgressCard";
 import { SelfAssessmentFormView } from "@/src/features/assessment-centre/features/Applications/components/SelfAssessmentFormView";
 import {
   useAssessorProfileSignature,
@@ -560,6 +561,7 @@ export const AssessorApplicationDetailView: React.FC<
         onResetTriggerMarkComplete={onResetTriggerMarkComplete}
         isStageAlreadyComplete={isFolderArrangementDone}
         isLeadPanelist={isUserLeadPanelist}
+        isUserIv={isUserIV}
       />
     );
   }
@@ -638,6 +640,11 @@ export const AssessorApplicationDetailView: React.FC<
     <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start select-text">
       {/* Left Column: Stages Timeline */}
       <div className="lg:col-span-8 flex flex-col gap-4">
+        <RplAssessmentProgressCard
+          stages={stagesData}
+          currentStageKey={appDetail?.currentStageKey || application.currentStageKey}
+          applicationStatus={appDetail?.status || application.status}
+        />
         {openAppeal && (
           <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col gap-3 shadow-xs">
             <div className="flex items-center justify-between gap-2 flex-wrap">

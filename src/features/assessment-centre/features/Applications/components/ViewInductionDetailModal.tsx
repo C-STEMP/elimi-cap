@@ -3,6 +3,7 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiX, FiCalendar, FiClock, FiMapPin, FiVideo, FiFileText, FiTrash2 } from "react-icons/fi";
+import { formatEventLocation } from "@/src/lib/utils/address";
 
 export interface InductionRowData {
   id: string;
@@ -139,7 +140,7 @@ export const ViewInductionDetailModal: React.FC<ViewInductionDetailModalProps> =
                     <div className="flex flex-col">
                       <span className="text-[11px] text-gray-400">Mode: Physical</span>
                       <span className="text-xs font-bold text-gray-800">
-                        {induction.location || "Centre Address"}
+                        {formatEventLocation(induction.location) || "Centre Address"}
                       </span>
                     </div>
                   </>

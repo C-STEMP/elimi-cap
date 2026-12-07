@@ -1351,7 +1351,12 @@ export const NsqApplicationDetailView: React.FC<NsqApplicationDetailViewProps> =
 
       {/* Candidate Induction View Modal */}
       {isInductionViewModalOpen && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in fade-in duration-200 select-text">
+        <div
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in fade-in duration-200 select-text"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsInductionViewModalOpen(false);
+          }}
+        >
           <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative flex flex-col max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200">
             <button
               type="button"
@@ -1446,6 +1451,66 @@ export const NsqApplicationDetailView: React.FC<NsqApplicationDetailViewProps> =
                   ))}
                 </div>
               </div>
+
+              {(() => {
+                const rawStrengths = inductionForm?.data?.learningStrengths;
+                const rawWeaknesses = inductionForm?.data?.learningWeaknesses;
+                const strengths = Array.isArray(rawStrengths)
+                  ? rawStrengths.map((s) => String(s).trim()).filter(Boolean)
+                  : typeof rawStrengths === "string"
+                    ? (rawStrengths as string)
+                        .split(/[\r\n,]+/)
+                        .map((s) => s.trim())
+                        .filter(Boolean)
+                    : [];
+                const weaknesses = Array.isArray(rawWeaknesses)
+                  ? rawWeaknesses.map((s) => String(s).trim()).filter(Boolean)
+                  : typeof rawWeaknesses === "string"
+                    ? (rawWeaknesses as string)
+                        .split(/[\r\n,]+/)
+                        .map((s) => s.trim())
+                        .filter(Boolean)
+                    : [];
+
+                if (strengths.length === 0 && weaknesses.length === 0) {
+                  return null;
+                }
+
+                return (
+                  <div className="border border-gray-200 rounded-2xl p-4 flex flex-col gap-3">
+                    {strengths.length > 0 && (
+                      <div>
+                        <span className="font-bold text-xs text-neutral-primary block">
+                          Identified Strengths
+                        </span>
+                        <ul className="list-disc pl-5 mt-1.5 space-y-1 text-gray-600 text-xs leading-relaxed">
+                          {strengths.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {weaknesses.length > 0 && (
+                      <div
+                        className={
+                          strengths.length > 0
+                            ? "pt-2 border-t border-gray-100"
+                            : undefined
+                        }
+                      >
+                        <span className="font-bold text-xs text-neutral-primary block">
+                          Identified Weaknesses / Areas for Development
+                        </span>
+                        <ul className="list-disc pl-5 mt-1.5 space-y-1 text-gray-600 text-xs leading-relaxed">
+                          {weaknesses.map((item, idx) => (
+                            <li key={idx}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               <div className="bg-emerald-50/50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between gap-4">
                 <div>

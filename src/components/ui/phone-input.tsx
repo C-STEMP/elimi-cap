@@ -3,6 +3,38 @@
 import * as React from "react";
 import PhoneInputReact from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
+import { dedupeLeadingDialCode } from "@/src/lib/utils/phone";
+
+const COUNTRY_NAME_TO_ISO2: Record<string, string> = {
+  nigeria: "ng",
+  ghana: "gh",
+  kenya: "ke",
+  "south africa": "za",
+  "united kingdom": "gb",
+  uk: "gb",
+  "united states": "us",
+  usa: "us",
+  canada: "ca",
+  cameroon: "cm",
+  uganda: "ug",
+  tanzania: "tz",
+  benin: "bj",
+  togo: "tg",
+  senegal: "sn",
+  "sierra leone": "sl",
+  liberia: "lr",
+  gambia: "gm",
+  rwanda: "rw",
+  ethiopia: "et",
+  egypt: "eg",
+};
+
+function normalizeIso2Country(input?: string): string {
+  const clean = (input || "").trim().toLowerCase();
+  if (!clean) return "ng";
+  if (/^[a-z]{2}$/.test(clean)) return clean;
+  return COUNTRY_NAME_TO_ISO2[clean] || "ng";
+}
 
 export interface PhoneInputProps {
   label?: React.ReactNode;
@@ -42,10 +74,10 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
   preferredCountries = [],
 }) => {
   const inputId = id || React.useId();
-  const activeCountry = (defaultCountry || country || "ng").toLowerCase();
+  const activeCountry = normalizeIso2Country(defaultCountry || country || "ng");
 
-  // Strip leading + for react-phone-input-2 component value prop
-  const formattedValue = value ? value.replace(/^\+/, "") : "";
+  // Strip leading + and collapse any duplicated dial code for react-phone-input-2
+  const formattedValue = value ? dedupeLeadingDialCode(value) : "";
 
   return (
     <div
@@ -82,7 +114,11 @@ export const PhoneInput: React.FC<PhoneInputProps> = ({
           preferredCountries={preferredCountries}
           value={formattedValue}
           onChange={(val: string, countryData: any) => {
-            const cleanVal = val ? val.replace(/[^\d]/g, "") : "";
+            const dialCode =
+              countryData && typeof countryData.dialCode === "string"
+                ? countryData.dialCode
+                : undefined;
+            const cleanVal = val ? dedupeLeadingDialCode(val, dialCode) : "";
             onChange?.(cleanVal ? `+${cleanVal}` : "");
             if (countryData && countryData.name) {
               const rawName = countryData.name || "";

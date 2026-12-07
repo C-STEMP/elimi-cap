@@ -9,6 +9,8 @@ import {
 import { TablePagination } from "@/src/components/ui/table-pagination";
 import { usePagination } from "@/src/lib/hooks/usePagination";
 import { useGetAssessorApplications } from "../hooks";
+import { getApplicationLevelLabel } from "@/src/features/shared/applications/utils/rplTradeLevel";
+import { isDraftApplication } from "@/src/features/shared/applications/utils/applicationStatusDisplay";
 import type {
   AssessorApplicationRecord,
   AssessorFilterCriteria,
@@ -54,6 +56,7 @@ function mapApplicationToRecord(app: any): AssessorApplicationRecord {
     candidatePhotoUrl,
     currentStageKey: app.currentStageKey || app.stage,
     trade: tradeName,
+    level: getApplicationLevelLabel(app),
     assessmentType: app.type || "RPL",
     status: statusMap[app.status] ?? "Pending",
     evidenceSummary:
@@ -106,7 +109,11 @@ export const AssessorApplicationsView: React.FC<
   });
 
   const applications: AssessorApplicationRecord[] = useMemo(() => {
-    return apiApplications ? apiApplications.map(mapApplicationToRecord) : [];
+    return apiApplications
+      ? apiApplications
+          .filter((app) => !isDraftApplication(app))
+          .map(mapApplicationToRecord)
+      : [];
   }, [apiApplications]);
 
   // Trade filter options are derived from the trades actually present in

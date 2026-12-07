@@ -111,6 +111,7 @@ import { getRejectionReason } from "@/src/utils/rejection";
 import { useUrlModal } from "@/src/lib/hooks/usePersistentModal";
 import { DASHBOARD_APPLY_TO_CENTRE_MODAL } from "@/src/lib/modal-keys";
 import { closeUrlSubView } from "@/src/lib/navigation/url-sub-view";
+import { isDraftApplication } from "@/src/features/shared/applications/utils/applicationStatusDisplay";
 
 export const AssessorDashboard: React.FC = () => {
   const { toast } = useToast();
@@ -163,13 +164,14 @@ export const AssessorDashboard: React.FC = () => {
   const { data: centresData, isLoading: isLoadingCentres } = useGetAssessorCentres(undefined, {
     enabled: isCentresActive || isOverviewActive,
   });
-  const { data: applicationsData = [] } = useGetAssessorApplications(
-    undefined,
-    {
-      enabled: isAppsActive || isOverviewActive,
-      refetchInterval: APPLICATION_DETAIL_REFRESH_INTERVAL_MS,
-    },
-  );
+  const { data: applicationsData = [], isFetched: isApplicationsFetched } =
+    useGetAssessorApplications(
+      undefined,
+      {
+        enabled: isAppsActive || isOverviewActive,
+        refetchInterval: APPLICATION_DETAIL_REFRESH_INTERVAL_MS,
+      },
+    );
   const { data: remoteCentres = [] } = useGetCentres(undefined, {
     enabled: isCentresActive,
   });
@@ -241,22 +243,29 @@ export const AssessorDashboard: React.FC = () => {
     };
   });
 
+  const nonDraftApplications = applicationsData.filter(
+    (a) => !isDraftApplication(a),
+  );
   const totalCentres = summaryData?.totalCentres ?? centres.length;
-  const totalApplications =
-    summaryData?.totalApplications ?? applicationsData.length;
-  const pendingApplications =
-    summaryData?.pendingApplications ??
-    applicationsData.filter(
-      (a) => a.status === "in_progress" || a.status === "draft",
-    ).length;
-  const completedApplications =
-    summaryData?.completedApplications ??
-    applicationsData.filter((a) => a.status === "certified").length;
-  const archivedApplications =
-    summaryData?.archivedApplications ??
-    applicationsData.filter(
-      (a) => a.status === "rejected" || a.status === "withdrawn",
-    ).length;
+  const totalApplications = isApplicationsFetched
+    ? nonDraftApplications.length
+    : (summaryData?.totalApplications ?? nonDraftApplications.length);
+  const pendingApplications = isApplicationsFetched
+    ? nonDraftApplications.filter((a) => a.status === "in_progress").length
+    : (summaryData?.pendingApplications ??
+      nonDraftApplications.filter((a) => a.status === "in_progress").length);
+  const completedApplications = isApplicationsFetched
+    ? nonDraftApplications.filter((a) => a.status === "certified").length
+    : (summaryData?.completedApplications ??
+      nonDraftApplications.filter((a) => a.status === "certified").length);
+  const archivedApplications = isApplicationsFetched
+    ? nonDraftApplications.filter(
+        (a) => a.status === "rejected" || a.status === "withdrawn",
+      ).length
+    : (summaryData?.archivedApplications ??
+      nonDraftApplications.filter(
+        (a) => a.status === "rejected" || a.status === "withdrawn",
+      ).length);
 
   const searchParams = useSearchParams();
   const searchAppId =

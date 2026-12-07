@@ -3,6 +3,8 @@
 import React from "react";
 import { FiCheckCircle, FiFileText, FiLock, FiXCircle } from "react-icons/fi";
 import { ApplicationStageCard } from "./ApplicationStageCard";
+import { RplAssessmentProgressCard } from "@/src/features/shared/applications/components/RplAssessmentProgressCard";
+import type { ApplicationStage } from "@/src/features/shared/applications/api/types";
 import type { StageConfig } from "../types";
 
 interface ApplicationDetailsStagesSectionProps {
@@ -18,6 +20,9 @@ interface ApplicationDetailsStagesSectionProps {
   onChangeCentre?: () => void;
   onWithdrawApplication?: () => void;
   stages: StageConfig[];
+  stagesData?: ApplicationStage[];
+  currentStageKey?: string | null;
+  applicationStatus?: string | null;
   children?: React.ReactNode;
 }
 
@@ -34,10 +39,18 @@ export const ApplicationDetailsStagesSection: React.FC<ApplicationDetailsStagesS
   onChangeCentre,
   onWithdrawApplication,
   stages,
+  stagesData,
+  currentStageKey,
+  applicationStatus,
   children,
 }) => {
   return (
     <div className="lg:col-span-8 xl:col-span-9 flex flex-col gap-6">
+      <RplAssessmentProgressCard
+        stages={stagesData}
+        currentStageKey={currentStageKey}
+        applicationStatus={applicationStatus}
+      />
       <div className="flex flex-col gap-4 bg-white rounded-2xl p-4 shadow-2xs">
         {/* Draft Status / Withdrawn / Approved (Pending Payment) / Locked Status Banner */}
         {isWithdrawn ? (

@@ -24,11 +24,30 @@ export const NsqAssessorInductionModal: React.FC<
   const registeredUnits = inductionData?.units?.length
     ? inductionData.units.map((u) => `${u.referenceNumber}: ${u.title}`)
     : [];
-  const strengths = inductionData?.data?.learningStrengths?.filter(Boolean) || [];
-  const weaknesses = inductionData?.data?.learningWeaknesses?.filter(Boolean) || [];
+  const strengths = Array.isArray(inductionData?.data?.learningStrengths)
+    ? inductionData.data.learningStrengths.map((s) => s.trim()).filter(Boolean)
+    : typeof inductionData?.data?.learningStrengths === "string"
+      ? (inductionData.data.learningStrengths as string)
+          .split(/[\r\n,]+/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [];
+  const weaknesses = Array.isArray(inductionData?.data?.learningWeaknesses)
+    ? inductionData.data.learningWeaknesses.map((s) => s.trim()).filter(Boolean)
+    : typeof inductionData?.data?.learningWeaknesses === "string"
+      ? (inductionData.data.learningWeaknesses as string)
+          .split(/[\r\n,]+/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [];
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in fade-in duration-200 select-text">
+    <div
+      className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in fade-in duration-200 select-text"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative flex flex-col max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200">
         {/* Close Button */}
         <button
@@ -126,19 +145,23 @@ export const NsqAssessorInductionModal: React.FC<
                   <span className="font-bold text-xs text-neutral-primary block">
                     Identified Strengths
                   </span>
-                  <p className="text-gray-600 text-xs mt-1 leading-relaxed">
-                    {strengths.join(", ")}
-                  </p>
+                  <ul className="list-disc pl-5 mt-1.5 space-y-1 text-gray-600 text-xs leading-relaxed">
+                    {strengths.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
                 </div>
               )}
               {weaknesses.length > 0 && (
                 <div className={strengths.length > 0 ? "pt-2 border-t border-gray-100" : undefined}>
                   <span className="font-bold text-xs text-neutral-primary block">
-                    Areas for Development / Training Focus
+                    Identified Weaknesses / Areas for Development
                   </span>
-                  <p className="text-gray-600 text-xs mt-1 leading-relaxed">
-                    {weaknesses.join(", ")}
-                  </p>
+                  <ul className="list-disc pl-5 mt-1.5 space-y-1 text-gray-600 text-xs leading-relaxed">
+                    {weaknesses.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
                 </div>
               )}
             </div>

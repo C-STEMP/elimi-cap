@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { FiDollarSign, FiCheckCircle, FiClock } from "react-icons/fi";
+import { FiCheckCircle, FiClock } from "react-icons/fi";
+import { TbCurrencyNaira } from "react-icons/tb";
 import { Button } from "@/src/components/ui/button";
 import {
   useGetCentreWallet,
@@ -38,7 +39,7 @@ export const PaymentsHeader: React.FC<PaymentsHeaderProps> = ({
       label: "Total Revenue",
       value: formattedRevenue,
       unit: null,
-      icon: <FiDollarSign className="w-5 h-5 text-white/90" />,
+      icon: <TbCurrencyNaira className="w-5 h-5 text-white/90" />,
       filter: "all",
     },
     {
@@ -69,7 +70,7 @@ export const PaymentsHeader: React.FC<PaymentsHeaderProps> = ({
           onClick={onWithdrawFunds}
           variant="amber"
           size="md"
-          rightIcon={<FiDollarSign className="w-4.5 h-4.5" />}
+          rightIcon={<TbCurrencyNaira className="w-4.5 h-4.5" />}
           className="px-6 h-11 text-white font-bold text-sm bg-[#fbab2a] hover:bg-[#e89b1f] rounded-xl shadow-lg cursor-pointer whitespace-nowrap"
         >
           Withdraw Funds
