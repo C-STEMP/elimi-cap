@@ -11,6 +11,7 @@ import { Select } from "@/src/components/ui/select";
 import { DatePicker } from "@/src/components/ui/date-picker";
 import { PassportUpload } from "@/src/components/ui/passport-upload";
 import { PhoneInput } from "@/src/components/ui/phone-input";
+import { toPhoneInputValue } from "@/src/lib/utils/phone";
 import { InfoIcon } from "@/src/components/ui/info-icon";
 import { StatusModal } from "@/components/status-modal";
 import { useToast } from "@/src/components/ui/toast";
@@ -104,9 +105,9 @@ export const Step1PersonalInfo: React.FC<Step1Props> = ({
       "",
     phone:
       savedPersonalInfo.phoneNumber ||
-      application?.personalInformation?.contactInformation?.phoneNumber?.number ||
-      meProfile?.contactInformation?.phoneNumber?.number ||
-      user?.phoneNumber ||
+      toPhoneInputValue(application?.personalInformation?.contactInformation?.phoneNumber) ||
+      toPhoneInputValue(meProfile?.contactInformation?.phoneNumber) ||
+      toPhoneInputValue(user?.phoneNumber) ||
       "",
     country:
       savedPersonalInfo.country ||
@@ -155,7 +156,7 @@ export const Step1PersonalInfo: React.FC<Step1Props> = ({
       middleName: prev.middleName || details?.middleName || "",
       dob: prev.dob || details?.dob || "",
       email: prev.email || contact?.emailAddress || "",
-      phone: prev.phone || contact?.phoneNumber?.number || "",
+      phone: prev.phone || toPhoneInputValue(contact?.phoneNumber) || "",
       country: prev.country || address?.country || "Nigeria",
       state: prev.state || address?.state || "",
       lga: prev.lga || address?.lga || "",

@@ -11,6 +11,7 @@ import type {
   ApplicationStage,
 } from "@/src/features/shared/applications/api";
 import { formatCurrency } from "@/src/utils/currency";
+import { toPhoneInputValue } from "@/src/lib/utils/phone";
 
 /**
  * Determines whether a candidate is allowed to withdraw an application
@@ -296,7 +297,7 @@ export const populateOnboardingFromAppDetail = (dispatch: any, applicationId: st
         gender: normalizeGenderForForm(p.gender),
         nationality: p.nationality || "",
         email: c?.emailAddress || "",
-        phoneNumber: c?.phoneNumber?.number || "",
+        phoneNumber: toPhoneInputValue(c?.phoneNumber) || "",
         country: r?.country || "Nigeria",
         state: r?.state || "",
         lga: r?.lga || "",

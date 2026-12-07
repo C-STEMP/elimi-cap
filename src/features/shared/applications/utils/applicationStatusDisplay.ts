@@ -1,3 +1,29 @@
+/**
+ * Returns true if an application is an unsubmitted draft — either still in
+ * `draft` status/stage, or withdrawn before it was ever submitted to a centre.
+ * Such applications belong only to the candidate and should not appear in
+ * Centre or Quality Assurer lists or Archived tabs.
+ */
+export function isDraftApplication(app: unknown): boolean {
+  if (!app || typeof app !== "object") return false;
+  const raw = app as Record<string, unknown>;
+  const status = String(raw.status || "").toLowerCase();
+  const stage = String(raw.currentStageKey || raw.stage || "").toLowerCase();
+
+  if (status === "draft" || stage === "draft") {
+    return true;
+  }
+
+  if (
+    status === "withdrawn" &&
+    (("submittedAt" in raw && !raw.submittedAt) || !stage)
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
 export interface ApplicationStatusDisplay {
   label: string;
   bg: string;

@@ -137,6 +137,9 @@ const RplApplicationDetailsView: React.FC<{ id?: string }> = ({ id = "" }) => {
             onChangeCentre={state.handleChangeCentre}
             onWithdrawApplication={() => state.setIsWithdrawModalOpen(true)}
             stages={state.stages}
+            stagesData={state.stagesData}
+            currentStageKey={state.apiApp?.currentStageKey}
+            applicationStatus={state.apiApp?.status}
           >
             <div id="evidence-vault-section" className="scroll-mt-24">
               <CandidateEvidenceVaultSection

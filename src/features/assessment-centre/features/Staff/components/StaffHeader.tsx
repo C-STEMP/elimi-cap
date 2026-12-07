@@ -11,6 +11,7 @@ import {
   FiCheckCircle,
   FiClock,
   FiAlertCircle,
+  FiChevronRight,
 } from "react-icons/fi";
 import { Button } from "@/src/components/ui/button";
 import { Avatar } from "@/src/components/ui/avatar";
@@ -100,7 +101,7 @@ const StaffDetailHeader: React.FC<StaffDetailHeaderProps> = ({
             >
               Staff
             </span>
-            <span>&gt;</span>
+            <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
             <span className="font-semibold text-white">{staffName}</span>
           </div>
         </div>
@@ -219,7 +220,7 @@ const StaffListHeader: React.FC<StaffListHeaderProps> = ({
   const stats = [
     {
       id: "total",
-      label: "Total Staffs",
+      label: "Total Staff",
       count: totalStaff,
       status: "All",
       icon: <FiUser className="w-5 h-5 text-white/90" />,
@@ -299,7 +300,7 @@ const StaffListHeader: React.FC<StaffListHeaderProps> = ({
                     {item.count}
                   </span>
                   <span className="text-xs lg:text-sm font-normal text-white/90">
-                    staffs
+                    staff
                   </span>
                 </div>
               </div>

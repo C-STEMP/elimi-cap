@@ -206,24 +206,16 @@ export const RplIvDossierModal: React.FC<RplIvDossierModalProps> = ({
         err?.message ||
         "";
 
-      let customMsg = "Could not submit review. Please try again.";
+      let customMsg = msg || "Could not submit review. Please try again.";
       if (
-        status === 403 ||
-        msg.toLowerCase().includes("actively assigned iv") ||
-        msg.toLowerCase().includes("not the assigned iv") ||
-        msg.toLowerCase().includes("forbidden")
+        !msg &&
+        status === 403
       ) {
         customMsg =
           "Only the assigned Internal Verifier for this application may submit a decision.";
-      } else if (
-        status === 409 ||
-        msg.toLowerCase().includes("stage") ||
-        msg.toLowerCase().includes("conflict")
-      ) {
+      } else if (!msg && status === 409) {
         customMsg =
-          "This application is not currently at the internal verification stage.";
-      } else if (msg) {
-        customMsg = msg;
+          "Unable to submit internal verification review due to a state conflict. Please refresh and verify all required forms are completed.";
       }
 
       setApiError({ code: status, message: customMsg });

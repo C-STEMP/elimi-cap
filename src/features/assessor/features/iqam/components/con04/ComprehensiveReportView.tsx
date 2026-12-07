@@ -82,7 +82,13 @@ export const ComprehensiveReportView: React.FC<ComprehensiveReportViewProps> = (
     }
     if (activeTab === "04A") setActiveTab("04B");
     else if (activeTab === "04B") setActiveTab("04C");
-    else await submitReport.mutateAsync();
+    else {
+      try {
+        await submitReport.mutateAsync();
+      } catch {
+        // Error surfaced via toast by useSubmitIqamIvReport
+      }
+    }
   };
 
   useEffect(() => {

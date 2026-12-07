@@ -14,10 +14,12 @@ interface Props {
   onViewModeChange: (mode: "list" | "grid") => void;
   selectedInterviewIds: string[];
   filteredInterviewsLength: number;
+  onEditInterview?: () => void;
   onDeleteInterviews: () => void;
   selectedInductionIds?: string[];
   onDeleteInductions?: () => void;
   selectedPanelIds?: string[];
+  onEditPanel?: () => void;
   onDeletePanels?: () => void;
   onSelectAll: () => void;
   selectedCount?: number;
@@ -42,10 +44,12 @@ export const AppsFilterBar: React.FC<Props> = ({
   onViewModeChange,
   selectedInterviewIds,
   filteredInterviewsLength: _filteredInterviewsLength,
+  onEditInterview,
   onDeleteInterviews,
   selectedInductionIds = [],
   onDeleteInductions,
   selectedPanelIds = [],
+  onEditPanel,
   onDeletePanels,
   onSelectAll,
   selectedCount = 0,
@@ -182,6 +186,7 @@ export const AppsFilterBar: React.FC<Props> = ({
               <button
                 type="button"
                 disabled={selectedInterviewIds.length !== 1}
+                onClick={onEditInterview}
                 className="hover:text-black cursor-pointer disabled:opacity-40 transition-colors"
               >
                 Edit
@@ -214,14 +219,24 @@ export const AppsFilterBar: React.FC<Props> = ({
               </button>
             </>
           ) : activeFilterTab === "Panel" ? (
-            <button
-              type="button"
-              disabled={selectedPanelIds.length === 0}
-              onClick={onDeletePanels}
-              className="text-gray-500 hover:text-red-600 cursor-pointer disabled:opacity-40 transition-colors"
-            >
-              Delete
-            </button>
+            <>
+              <button
+                type="button"
+                disabled={selectedPanelIds.length !== 1}
+                onClick={onEditPanel}
+                className="hover:text-black cursor-pointer disabled:opacity-40 transition-colors"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                disabled={selectedPanelIds.length === 0}
+                onClick={onDeletePanels}
+                className="text-gray-500 hover:text-red-600 cursor-pointer disabled:opacity-40 transition-colors"
+              >
+                Delete
+              </button>
+            </>
           ) : (
             <>
               {canApprovePending && onApprovePending && (
@@ -262,13 +277,15 @@ export const AppsFilterBar: React.FC<Props> = ({
                   </span>
                 </button>
               )}
-              <button
-                type="button"
-                onClick={onSelectAll}
-                className="hover:text-black hover:underline cursor-pointer transition-colors whitespace-nowrap"
-              >
-                {selectedCount > 0 ? `Selected (${selectedCount})` : "Select All"}
-              </button>
+              {selectedCount === 0 && (
+                <button
+                  type="button"
+                  onClick={onSelectAll}
+                  className="hover:text-black hover:underline cursor-pointer transition-colors whitespace-nowrap"
+                >
+                  Select All
+                </button>
+              )}
             </>
           )}
         </div>

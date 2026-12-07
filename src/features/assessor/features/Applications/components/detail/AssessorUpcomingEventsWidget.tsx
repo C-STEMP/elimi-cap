@@ -7,6 +7,7 @@ import {
 } from "@/features/candidate/features/Dashboard/components/UpcomingCard";
 import { useGetAssessorEvents } from "@/src/features/shared/assessor/hooks";
 import { useGetInterviewSchedule } from "@/src/features/shared/applications/hooks";
+import { formatEventLocation } from "@/src/lib/utils/address";
 
 export interface AssessorUpcomingEvent {
   title?: string;
@@ -59,7 +60,7 @@ export const AssessorUpcomingEventsWidget: React.FC<
         title: propEvent.title || "Panel Interview",
         time: propEvent.time,
         date: propEvent.date,
-        location: propEvent.location || propEvent.address || "",
+        location: formatEventLocation(propEvent.location || propEvent.address),
         mode: propEvent.mode,
         liveUrl: propEvent.liveUrl,
         isRescheduled: propEvent.isRescheduled,
@@ -81,7 +82,7 @@ export const AssessorUpcomingEventsWidget: React.FC<
             hour12: true,
           }),
           date: schDate.toLocaleDateString("en-GB"),
-          location: interviewSchedule.location || "",
+          location: formatEventLocation(interviewSchedule.location),
           mode: interviewSchedule.mode,
           liveUrl:
             interviewSchedule.mode === "online"
@@ -134,7 +135,7 @@ export const AssessorUpcomingEventsWidget: React.FC<
             hour12: true,
           }),
           date: eventDate.toLocaleDateString("en-GB"),
-          location: first.location || "",
+          location: formatEventLocation(first.location),
           mode: (first as any).mode || (first.link ? "online" : "physical"),
           liveUrl: first.link || undefined,
         };

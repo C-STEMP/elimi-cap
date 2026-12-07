@@ -21,6 +21,7 @@ import {
 } from "@/src/features/candidate/features/Application/utils/applicationDetailsHelpers";
 import { useRplApplicationSubmission } from "./useRplApplicationSubmission";
 import { parseImpairmentString } from "@/features/candidate/utils";
+import { toPhoneInputValue } from "@/src/lib/utils/phone";
 
 export function useRplPersonalInfoState(onSuccess?: () => void) {
   const dispatch = useAppDispatch();
@@ -232,8 +233,8 @@ export function useRplPersonalInfoState(onSuccess?: () => void) {
           "",
         email: hydratedEmail,
         phoneNumber:
-          ci?.phoneNumber?.number ||
-          appPi?.contactInformation?.phoneNumber?.number ||
+          toPhoneInputValue(ci?.phoneNumber) ||
+          toPhoneInputValue(appPi?.contactInformation?.phoneNumber) ||
           savedPersonalInfo.phoneNumber ||
           "",
         country:

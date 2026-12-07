@@ -299,9 +299,9 @@ export const AssessorCentreDetailView: React.FC<
                     </td>
                     <td className="p-3.5 text-gray-600">{c.trade}</td>
                     <td className="p-3.5 text-gray-600">{c.assessmentType}</td>
-                    <td className="p-3.5">
+                    <td className="p-3.5 whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
+                        className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${
                           c.status === "Completed"
                             ? "bg-emerald-100 text-emerald-700"
                             : c.status === "Ongoing"

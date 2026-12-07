@@ -19,6 +19,7 @@ import { setAssessorPersonalInfo } from "@/src/store/slices/onboardingSlice";
 import { ASSESSOR_ROUTES } from "@/src/features/assessor/utils/assessorRoutes";
 import { useAssessorOnboarding } from "../hooks/useOnboarding";
 import { personalInfoSchema, extractZodErrors, formatToIsoDate } from "@/src/lib/validation";
+import { toApiPhoneNumber, toPhoneInputValue } from "@/src/lib/utils/phone";
 
 export const AssessorPersonalInfo: React.FC = () => {
   const router = useRouter();
@@ -80,7 +81,7 @@ export const AssessorPersonalInfo: React.FC = () => {
         gender: p.gender || form.gender,
         nationality: p.nationality || form.nationality || "Nigerian",
         email: c.emailAddress || form.email || authUser?.email || "",
-        phoneNumber: c.phoneNumber?.number || form.phoneNumber,
+        phoneNumber: toPhoneInputValue(c.phoneNumber) || form.phoneNumber,
         country: r.country || form.country || "Nigeria",
         state: r.state || form.state,
         lga: r.lga || form.lga,
@@ -168,7 +169,7 @@ export const AssessorPersonalInfo: React.FC = () => {
         },
         contactInformation: {
           emailAddress: effectiveEmail,
-          phoneNumber: { countryCode: "+234", number: form.phoneNumber },
+          phoneNumber: toApiPhoneNumber(form.phoneNumber),
         },
         residentialAddress: {
           country: form.country,

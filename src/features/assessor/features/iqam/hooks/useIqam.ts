@@ -43,6 +43,8 @@ export const IQAM_QUERY_KEYS = {
 function errorToast(toast: ReturnType<typeof useToast>["toast"], fallbackTitle: string, error: Error) {
   if (error instanceof ApiError) {
     toast({ type: "error", title: fallbackTitle, description: error.message });
+  } else if (error?.message) {
+    toast({ type: "error", title: fallbackTitle, description: error.message });
   } else {
     toast({
       type: "error",

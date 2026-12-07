@@ -479,13 +479,13 @@ export const AssessorProfileDetailView: React.FC<
                     <td className="p-3.5 text-neutral-secondary">
                       {cand.assessmentType}
                     </td>
-                    <td className="p-3.5">
+                    <td className="p-3.5 whitespace-nowrap">
                       {cand.status === "Completed" ? (
-                        <span className="bg-[#1E7F4C]/10 text-[#1E7F4C] font-semibold px-3 py-1 rounded-full text-xs inline-block">
+                        <span className="bg-[#1E7F4C]/10 text-[#1E7F4C] font-semibold px-3 py-1 rounded-full text-xs inline-block whitespace-nowrap">
                           Completed
                         </span>
                       ) : (
-                        <span className="bg-secondary/10 text-secondary font-semibold px-3 py-1 rounded-full text-xs inline-block">
+                        <span className="bg-secondary/10 text-secondary font-semibold px-3 py-1 rounded-full text-xs inline-block whitespace-nowrap">
                           Ongoing
                         </span>
                       )}

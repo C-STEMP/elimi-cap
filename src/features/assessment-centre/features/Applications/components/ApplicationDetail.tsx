@@ -54,6 +54,9 @@ export const ApplicationDetail: React.FC<ApplicationDetailProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <DetailStagesList
           applicationId={id}
+          stagesData={state.stages}
+          currentStageKey={state.appDetail?.currentStageKey}
+          applicationStatus={state.appDetail?.status}
           candidateName={state.resolvedCandidateName}
           candidatePhotoUrl={state.candidatePhotoUrl}
           submittedDate={state.submittedDate}

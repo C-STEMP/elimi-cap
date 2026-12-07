@@ -1,5 +1,6 @@
 import type { AssessmentMappingUnit } from "@/src/features/shared/applications/api/types";
 import type { Unit } from "@/src/features/shared/reference/api";
+import { cleanPerformanceCriteriaText } from "@/src/lib/utils/criteriaText";
 
 /** Display label for a NOS unit, e.g. "CBT/COS/001/L1: Maintain personal hygiene". */
 export function toUnitLabel(unit: { referenceNumber?: string; title: string }): string {
@@ -104,7 +105,7 @@ function extractUnitCriteriaList(
               results.push({
                 unitCode,
                 unitTitle,
-                text: pc.text.trim(),
+                text: cleanPerformanceCriteriaText(pc.text),
                 evidenceTypes: pc.evidenceTypes,
               });
             }
@@ -113,7 +114,7 @@ function extractUnitCriteriaList(
           results.push({
             unitCode,
             unitTitle,
-            text: (lo.text || lo.title || "").trim(),
+            text: cleanPerformanceCriteriaText(lo.text || lo.title || ""),
           });
         }
       }
@@ -143,7 +144,7 @@ function extractUnitCriteriaList(
             results.push({
               unitCode,
               unitTitle,
-              text: String(text).trim(),
+              text: cleanPerformanceCriteriaText(String(text)),
             });
           }
         }
@@ -485,7 +486,8 @@ export function buildUnitMappingItems({
         const pcs = Array.isArray(lo.performanceCriteria) ? lo.performanceCriteria : [];
         for (const pc of pcs) {
           if (pc?.text) {
-            pcsList.push(pc.code ? `${pc.code}: ${pc.text}` : pc.text);
+            const cleaned = cleanPerformanceCriteriaText(pc.text);
+            pcsList.push(pc.code ? `${pc.code}: ${cleaned}` : cleaned);
           }
         }
       }
@@ -536,7 +538,8 @@ export function buildUnitMappingItems({
               ? pc
               : pc?.text || pc?.title || pc?.description;
           if (text) {
-            pcsList.push(code ? `${code}: ${text}` : String(text));
+            const cleaned = cleanPerformanceCriteriaText(String(text));
+            pcsList.push(code ? `${code}: ${cleaned}` : cleaned);
           }
         }
       }

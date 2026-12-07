@@ -22,9 +22,10 @@ export const IqaAllocationView: React.FC<IqaAllocationViewProps> = ({
   onUpdateHeader,
 }) => {
   const { data: centre } = useGetIqamCentre(centreId, { enabled: Boolean(centreId) });
-  const { data: allocations = [], isLoading } = useGetIqamAllocations(centreId, {
-    enabled: Boolean(centreId),
-  });
+  const { data: allocations = [], isLoading } = useGetIqamAllocations(
+    centreId,
+    { enabled: Boolean(centreId) },
+  );
 
   useEffect(() => {
     onUpdateHeader?.({

@@ -77,39 +77,11 @@ export function useCreatePanelState({
     if (restoredDraft.current) return;
     setTitle("");
     setDescription("");
-    if (assessorOptions.length >= 3) {
-      setLeadPanelistId(assessorOptions[0]?.value || "");
-      setPanelMemberId(assessorOptions[1]?.value || "");
-      const ivFromFiltered = ivQualifiedAssessors.find((a) => {
-        const val = a.id || (a as any).assessorId || (a as any).userId;
-        return val !== assessorOptions[0]?.value && val !== assessorOptions[1]?.value;
-      });
-      const iv =
-        (ivFromFiltered
-          ? assessorOptions.find(
-              (a) =>
-                a.value ===
-                (ivFromFiltered.id ||
-                  (ivFromFiltered as any).assessorId ||
-                  (ivFromFiltered as any).userId),
-            )
-          : undefined) ||
-        assessorOptions.find(
-          (a) =>
-            a.qualifications?.some((q) => q.toUpperCase() === "IV") &&
-            a.value !== assessorOptions[0]?.value &&
-            a.value !== assessorOptions[1]?.value,
-        );
-      setInternalVerifierId(iv?.value || assessorOptions[2]?.value || "");
-    } else {
-      setLeadPanelistId(assessorOptions[0]?.value || "");
-      setPanelMemberId(assessorOptions[1]?.value || "");
-      setInternalVerifierId(assessorOptions[2]?.value || "");
-    }
+    setLeadPanelistId("");
+    setPanelMemberId("");
+    setInternalVerifierId("");
   }, [
     isOpen,
-    assessorOptions,
-    ivQualifiedAssessors,
     setDescription,
     setInternalVerifierId,
     setLeadPanelistId,

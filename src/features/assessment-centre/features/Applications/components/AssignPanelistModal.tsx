@@ -40,7 +40,7 @@ export const AssignPanelistModal: React.FC<AssignPanelistModalProps> = (props) =
     <>
       <AnimatePresence>
         {isOpen && !s.isSuccessOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs overflow-y-auto py-8">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs overflow-y-auto py-8" onClick={(e) => { if (e.target === e.currentTarget && !s.isSubmitting) onClose(); }}>
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.2 }} className="bg-white rounded-[28px] p-6 sm:p-8 max-w-lg w-full shadow-2xl relative border border-gray-100 my-auto text-left">
               <button type="button" onClick={onClose} className="w-9 h-9 bg-[#fdf2f4] hover:bg-[#fce3e7] rounded-xl flex items-center justify-center text-[#a31d38] cursor-pointer absolute top-6 right-6 transition-colors"><FiX className="w-5 h-5 stroke-[2.5]" /></button>
               <div className="text-center mb-6 pr-6">

@@ -71,7 +71,12 @@ export const NinVerificationModal: React.FC<NinVerificationModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 lg:p-6 overflow-y-auto animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 lg:p-6 overflow-y-auto animate-in fade-in duration-200"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && step !== "verifying") handleClose();
+      }}
+    >
       <div
         className="w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-white rounded-3xl relative flex flex-col md:flex-row shadow-2xl"
         onClick={(e) => e.stopPropagation()}
@@ -220,7 +225,12 @@ export const NinVerificationModal: React.FC<NinVerificationModalProps> = ({
         )}
 
         {step === "success" && (
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-xs z-30 flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div
+            className="absolute inset-0 bg-black/50 backdrop-blur-xs z-30 flex items-center justify-center p-4 animate-in fade-in duration-200"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) handleSuccessDone();
+            }}
+          >
             <div className="bg-white rounded-3xl p-8 max-w-md w-full text-center flex flex-col items-center shadow-2xl relative animate-in zoom-in-95 duration-200">
               <div className="relative w-25 h-25 mb-2 flex items-center justify-center mx-auto">
                 {ASSETS_URL.successCheckmarkImg ? (
@@ -264,7 +274,12 @@ export const NinVerificationModal: React.FC<NinVerificationModalProps> = ({
         )}
 
         {step === "error" && (
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-xs z-30 flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div
+            className="absolute inset-0 bg-black/50 backdrop-blur-xs z-30 flex items-center justify-center p-4 animate-in fade-in duration-200"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setStep("input");
+            }}
+          >
             <div className="bg-white rounded-3xl p-6 lg:p-8 max-w-md w-full text-center flex flex-col items-center shadow-2xl relative animate-in zoom-in-95 duration-200">
               <div className="relative w-25 h-25 mb-2 flex items-center justify-center mx-auto">
                 {ASSETS_URL.errorSymbolIcon ? (

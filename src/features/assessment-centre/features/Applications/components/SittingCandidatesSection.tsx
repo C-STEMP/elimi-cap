@@ -188,7 +188,7 @@ export const SittingCandidatesSection: React.FC<Props> = ({
                     </td>
                     <td className="p-4 font-normal text-gray-600">{cand.trade}</td>
                     <td className="p-4 font-normal text-gray-600">{cand.assessmentType}</td>
-                    <td className="p-4 font-normal text-gray-600">{cand.stage}</td>
+                    <td className="p-4 font-normal text-gray-600 whitespace-nowrap">{cand.stage}</td>
                     <td className="p-4 font-normal text-gray-600">{cand.interviewDate}</td>
                     <td className="p-4 font-normal text-gray-600">{cand.interviewTime}</td>
                     <td className="p-4 text-right">

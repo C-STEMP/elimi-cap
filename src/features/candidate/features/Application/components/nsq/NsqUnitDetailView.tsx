@@ -28,6 +28,7 @@ import { NsqUploadEvidenceModal } from "./NsqUploadEvidenceModal";
 import { NsqPreviewEvidenceModal } from "./NsqPreviewEvidenceModal";
 import { useUrlModalValue, useModalDraft } from "@/src/lib/hooks/usePersistentModal";
 import { NSQ_UPLOAD_EVIDENCE_MODAL } from "@/src/lib/modal-keys";
+import { cleanPerformanceCriteriaText } from "@/src/lib/utils/criteriaText";
 
 export type EvidenceStatus = "in_review" | "approved" | "rejected";
 
@@ -81,7 +82,7 @@ function parseStructureToLearningOutcomes(
     if (Array.isArray(rawOutcomes) && rawOutcomes.length > 0) {
       return rawOutcomes.map((lo: any, loIdx: number) => {
         const loCode = lo.code || `LO ${loIdx + 1}`;
-        const loText = lo.text || lo.title || "";
+        const loText = cleanPerformanceCriteriaText(lo.text || lo.title || "");
         const loTitle = !loText ? loCode : loText.startsWith("LO") ? loText : `${loCode}: ${loText}`;
 
         const rawCriteria = lo.performanceCriteria || lo.criteria || [];
@@ -92,7 +93,7 @@ function parseStructureToLearningOutcomes(
                   ? pc.code
                   : `PC ${pc.code}`
                 : `PC ${loIdx + 1}.${pcIdx + 1}`;
-              const pcDesc = pc.text || pc.description || "";
+              const pcDesc = cleanPerformanceCriteriaText(pc.text || pc.description || "");
 
               // Use real evidences if provided from backend or empty array for fresh criteria
               const initialEvidences: EvidenceItem[] = Array.isArray(pc.evidences)
@@ -132,8 +133,9 @@ function parseCriteriaToLearningOutcomes(
 
   criteria.forEach((crit) => {
     const loKey = crit.learningObjectiveCode || "LO 1";
-    const loTitle = crit.learningObjectiveText
-      ? `${loKey}: ${crit.learningObjectiveText}`
+    const cleanedLoText = cleanPerformanceCriteriaText(crit.learningObjectiveText);
+    const loTitle = cleanedLoText
+      ? `${loKey}: ${cleanedLoText}`
       : loKey;
 
     if (!groups[loKey]) {
@@ -220,7 +222,8 @@ function parseCriteriaToLearningOutcomes(
       id: `pc-${crit.code.replace(/[^a-zA-Z0-9]/g, "-")}`,
       code: crit.code.startsWith("PC") ? crit.code : `PC ${crit.code}`,
       description:
-        crit.text || `Demonstrate performance standard for ${crit.code}`,
+        cleanPerformanceCriteriaText(crit.text) ||
+        `Demonstrate performance standard for ${crit.code}`,
       evidences,
     });
   });

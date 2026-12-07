@@ -153,19 +153,19 @@ export const StaffListView: React.FC<StaffListViewProps> = ({
     switch (statusStr) {
       case "active":
         return (
-          <span className="bg-[#1E7F4C]/10 text-[#1E7F4C] font-semibold px-2.5 py-0.5 rounded-full text-[11px] inline-block">
+          <span className="bg-[#1E7F4C]/10 text-[#1E7F4C] font-semibold px-2.5 py-0.5 rounded-full text-[11px] inline-block whitespace-nowrap">
             Active
           </span>
         );
       case "pending":
         return (
-          <span className="bg-secondary/10 text-secondary font-semibold px-2.5 py-0.5 rounded-full text-[11px] inline-block">
+          <span className="bg-secondary/10 text-secondary font-semibold px-2.5 py-0.5 rounded-full text-[11px] inline-block whitespace-nowrap">
             Pending
           </span>
         );
       case "inactive":
         return (
-          <span className="bg-[#E5E7EB] text-[#4B5563] font-semibold px-2.5 py-0.5 rounded-full text-[11px] inline-block">
+          <span className="bg-[#E5E7EB] text-[#4B5563] font-semibold px-2.5 py-0.5 rounded-full text-[11px] inline-block whitespace-nowrap">
             Inactive
           </span>
         );

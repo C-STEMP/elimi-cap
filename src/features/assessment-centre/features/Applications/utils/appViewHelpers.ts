@@ -1,5 +1,6 @@
 import type { InterviewRowData } from "../components/ViewInterviewDetailModal";
 import type { InductionRowData } from "../components/ViewInductionDetailModal";
+import { getApplicationLevelLabel } from "@/src/features/shared/applications/utils/rplTradeLevel";
 
 export const FILTER_TABS = [
   "All",
@@ -41,6 +42,8 @@ export function mapInterviewItem(item: any, remotePanels: any[]): InterviewRowDa
   return {
     id: item.id,
     title: item.name,
+    description: item.description ?? null,
+    panelId: item.panelId ?? matchedPanel?.id ?? null,
     leadPanelist: lead,
     panelMember: member,
     internalVerifier: iv,
@@ -52,7 +55,9 @@ export function mapInterviewItem(item: any, remotePanels: any[]): InterviewRowDa
       : "—",
     scheduledAt: item.scheduledAt || undefined,
     location: item.location || (item.useCentreAddress ? "Centre Address" : "Physical Location"),
+    useCentreAddress: Boolean(item.useCentreAddress),
     link: item.link || undefined,
+    durationMinutes: item.durationMinutes ?? null,
   };
 }
 
@@ -148,9 +153,9 @@ export function canApplicationBeCompleted(app: any): boolean {
 export function mapApplicationItem(app: any) {
   const rawApp = app as any;
   const formatDate = (dateVal?: any) => {
-    if (!dateVal) return "07/22/2026";
+    if (!dateVal) return "—";
     const d = new Date(dateVal);
-    if (isNaN(d.getTime())) return "07/22/2026";
+    if (isNaN(d.getTime())) return "—";
     return d.toLocaleDateString("en-US", {
       month: "2-digit",
       day: "2-digit",
@@ -196,6 +201,7 @@ export function mapApplicationItem(app: any) {
       rawApp.verifier?.name ||
       "—",
     trade: rawApp.trade?.name || app.type || "General",
+    level: getApplicationLevelLabel(rawApp),
     assessmentType: app.type || "RPL",
     status:
       app.status === "certified"

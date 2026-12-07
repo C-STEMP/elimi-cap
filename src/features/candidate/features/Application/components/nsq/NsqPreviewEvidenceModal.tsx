@@ -13,6 +13,7 @@ import {
 } from "react-icons/fi";
 import { Button } from "@/src/components/ui/button";
 import { resolveAssetsApi } from "@/src/features/shared/storage/api/storage.api";
+import { cleanPerformanceCriteriaText } from "@/src/lib/utils/criteriaText";
 import type { EvidenceItem, PerformanceCriteria } from "./NsqUnitDetailView";
 
 interface NsqPreviewEvidenceModalProps {
@@ -218,7 +219,7 @@ export const NsqPreviewEvidenceModal: React.FC<NsqPreviewEvidenceModalProps> = (
                 {performanceCriteria.code}
               </span>
               <p className="text-xs sm:text-sm font-semibold text-neutral-primary leading-relaxed">
-                {performanceCriteria.description}
+                {cleanPerformanceCriteriaText(performanceCriteria.description)}
               </p>
             </div>
           )}

@@ -95,8 +95,9 @@ export const IqamToolsDashboard: React.FC<IqamToolsDashboardProps> = ({
   const effectiveActiveTool = externalActiveTool !== undefined ? externalActiveTool : internalActiveTool;
   const [isCandidateModalOpen, setIsCandidateModalOpen] = useState(false);
 
-  // Real centre selection — an IV can operate at more than one centre.
+  // Real centre selection — strictly backed by GET /assessor/iqam/centres.
   const { data: iqamCentres = [], isLoading: isLoadingCentres } = useGetIqamCentres();
+
   const [selectedCentreId, setSelectedCentreId] = useState<string | null>(initialCentreId || null);
 
   useEffect(() => {
@@ -120,14 +121,30 @@ export const IqamToolsDashboard: React.FC<IqamToolsDashboardProps> = ({
   // Resolve tradeId + wished qualification level for the selected
   // application — the real params the sampling-plan/record matrix needs.
   const { data: selectedApp } = useGetApplicationById(selectedApplicationId || "");
-  const selectedTradeId = selectedApp?.tradeId || "";
-  const selectedQualificationLevelId = (selectedApp as any)?.nsq?.wishedQualificationLevel?.id || "";
+  const selectedTradeId =
+    selectedApp?.tradeId ||
+    (typeof selectedApp?.trade === "object" ? selectedApp?.trade?.id : "") ||
+    "";
+  const selectedQualificationLevelId =
+    (selectedApp as { nsq?: { wishedQualificationLevel?: { id?: string } } })?.nsq
+      ?.wishedQualificationLevel?.id ||
+    selectedApp?.qualificationLevel?.id ||
+    (selectedApp as { qualificationLevelId?: string })?.qualificationLevelId ||
+    "";
 
+  // Real allocations strictly backed by GET /assessor/iqam/centres/{centreId}/allocations
   const { data: allocations = [] } = useGetIqamAllocations(selectedCentreId || "", {
     enabled: Boolean(selectedCentreId),
   });
+
   const candidateOptions = useMemo(
-    () => allocations.map((a) => ({ applicationId: a.applicationId, candidateName: a.candidate.name })),
+    () =>
+      allocations
+        .filter((a) => Boolean(a.applicationId))
+        .map((a) => ({
+          applicationId: a.applicationId,
+          candidateName: a.candidate?.name || "Candidate",
+        })),
     [allocations],
   );
 

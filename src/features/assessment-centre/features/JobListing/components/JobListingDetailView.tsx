@@ -294,17 +294,17 @@ export const JobListingDetailView: React.FC<JobListingDetailViewProps> = ({
                     <td className="p-3.5 text-neutral-secondary">
                       {app.certificatesCount} Uploaded
                     </td>
-                    <td className="p-3.5">
+                    <td className="p-3.5 whitespace-nowrap">
                       {app.status === "Shortlisted" ? (
-                        <span className="bg-[#1E7F4C]/10 text-[#1E7F4C] font-semibold px-3 py-1 rounded-full text-xs inline-block">
+                        <span className="bg-[#1E7F4C]/10 text-[#1E7F4C] font-semibold px-3 py-1 rounded-full text-xs inline-block whitespace-nowrap">
                           Shortlisted
                         </span>
                       ) : app.status === "Rejected" ? (
-                        <span className="bg-[#FEE2E2] text-[#991B1B] font-semibold px-3 py-1 rounded-full text-xs inline-block">
+                        <span className="bg-[#FEE2E2] text-[#991B1B] font-semibold px-3 py-1 rounded-full text-xs inline-block whitespace-nowrap">
                           Rejected
                         </span>
                       ) : (
-                        <span className="bg-secondary/10 text-secondary font-semibold px-3 py-1 rounded-full text-xs inline-block">
+                        <span className="bg-secondary/10 text-secondary font-semibold px-3 py-1 rounded-full text-xs inline-block whitespace-nowrap">
                           Pending
                         </span>
                       )}

@@ -53,6 +53,12 @@ export interface Application {
   centre?: ApplicationNamedRef;
   sector?: ApplicationNamedRef | null;
   trade?: ApplicationNamedRef | null;
+  qualificationLevelId?: string | null;
+  qualificationLevel?: {
+    id: string;
+    level: number;
+    purpose?: string | null;
+  } | null;
   evidenceSummary?: ApplicationEvidenceSummary | null;
 }
 

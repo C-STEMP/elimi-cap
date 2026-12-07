@@ -85,8 +85,18 @@ export const AssessorsListView: React.FC<AssessorsListViewProps> = ({
       assessor.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
       assessor.trade.toLowerCase().includes(searchQuery.toLowerCase());
     const filter = (statusFilter || "all").toLowerCase();
+    const quals = (assessor.tags || []).map((t) => t.trim().toUpperCase());
+    const isActiveOrPending =
+      assessor.status === "Active" || assessor.status === "Pending";
     const matchesStatus =
-      filter === "all" || assessor.status.toLowerCase() === filter;
+      filter === "all"
+        ? isActiveOrPending
+        : filter === "iqam"
+          ? isActiveOrPending &&
+            quals.some((q) => q === "IQM" || q === "IQAM" || q === "IQA" || q === "IV")
+          : filter === "qaa"
+            ? isActiveOrPending && quals.includes("QAA")
+            : assessor.status.toLowerCase() === filter;
     return matchesSearch && matchesStatus;
   });
   const { pageItems, pagination } = usePagination(filteredAssessors);
@@ -133,19 +143,19 @@ export const AssessorsListView: React.FC<AssessorsListViewProps> = ({
     switch (status) {
       case "Active":
         return (
-          <span className="bg-[#1E7F4C]/10 text-[#1E7F4C] font-semibold px-3 py-1 rounded-full text-xs inline-block">
+          <span className="bg-[#1E7F4C]/10 text-[#1E7F4C] font-semibold px-3 py-1 rounded-full text-xs inline-block whitespace-nowrap">
             Active
           </span>
         );
       case "Pending":
         return (
-          <span className="bg-secondary/10 text-secondary font-semibold px-3 py-1 rounded-full text-xs inline-block">
+          <span className="bg-secondary/10 text-secondary font-semibold px-3 py-1 rounded-full text-xs inline-block whitespace-nowrap">
             Pending
           </span>
         );
       case "Inactive":
         return (
-          <span className="bg-[#E5E7EB] text-[#4B5563] font-semibold px-3 py-1 rounded-full text-xs inline-block">
+          <span className="bg-[#E5E7EB] text-[#4B5563] font-semibold px-3 py-1 rounded-full text-xs inline-block whitespace-nowrap">
             Archived
           </span>
         );
@@ -194,11 +204,13 @@ export const AssessorsListView: React.FC<AssessorsListViewProps> = ({
             <Select
               size="sm"
               showPlaceholderOption={false}
-              containerClassName="w-32 shrink-0"
+              containerClassName="w-40 shrink-0"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               options={[
-                { label: "All", value: "All" },
+                { label: "Active & Pending", value: "All" },
+                { label: "IQAM", value: "IQAM" },
+                { label: "QAA", value: "QAA" },
                 { label: "Active", value: "Active" },
                 { label: "Pending", value: "Pending" },
                 { label: "Archived", value: "Inactive" },

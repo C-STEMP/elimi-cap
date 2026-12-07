@@ -11,6 +11,7 @@ import {
   withdrawApplicationApi,
 } from "@/src/features/shared/applications/api";
 import { APPLICATION_QUERY_KEYS } from "@/src/features/shared/applications/hooks";
+import { toApiPhoneNumber, toPhoneInputValue } from "@/src/lib/utils/phone";
 import {
   getCentresApi,
   getSectorsApi,
@@ -275,7 +276,7 @@ export function useRplApplicationSubmission() {
               "",
             phoneNumber:
               current.phoneNumber ||
-              ci?.phoneNumber?.number ||
+              toPhoneInputValue(ci?.phoneNumber) ||
               "",
             country:
               current.country || ra?.country || "Nigeria",
@@ -537,10 +538,7 @@ export function useRplApplicationSubmission() {
     if (hasPhone) {
       personalInformation.contactInformation = {
         emailAddress: info.email || authUser?.email || "",
-        phoneNumber: {
-          countryCode: "+234",
-          number: info.phoneNumber.trim(),
-        },
+        phoneNumber: toApiPhoneNumber(info.phoneNumber),
       };
     }
 

@@ -8,11 +8,14 @@ import {
   FiCheckCircle,
   FiClock,
   FiActivity,
+  FiAward,
+  FiShield,
+  FiChevronRight,
 } from "react-icons/fi";
 import { Button } from "@/src/components/ui/button";
-import { AssessorItem } from "@/features/assessment-centre/types";
 import { StaffStatusModalMode } from "@/features/assessment-centre/features/Staff/components/StaffStatusModal";
 import {
+  useGetCentreAssessors,
   useGetRetainedRequests,
   useGetCentreAssessorsSummary,
   useGetCentreAssessorDetail,
@@ -110,7 +113,7 @@ const AssessorDetailHeader: React.FC<AssessorDetailHeaderProps> = ({
             >
               Quality Assurers
             </span>
-            <span>&gt;</span>
+            <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
             <span className="font-semibold text-white">
               {assessorName}
             </span>
@@ -210,54 +213,87 @@ interface AssessorsListHeaderProps {
   onSelectStatusFilter?: (status: string) => void;
 }
 
+const isIqamQualification = (qualifications?: string[]) =>
+  Array.isArray(qualifications) &&
+  qualifications.some((q) => {
+    const norm = q.trim().toUpperCase();
+    return norm === "IQM" || norm === "IQAM" || norm === "IQA" || norm === "IV";
+  });
+
+const isQaaQualification = (qualifications?: string[]) =>
+  Array.isArray(qualifications) &&
+  qualifications.some((q) => q.trim().toUpperCase() === "QAA");
+
 const AssessorsListHeader: React.FC<AssessorsListHeaderProps> = ({
   activeStatusFilter,
   onSelectStatusFilter,
 }) => {
+  const { data: centreAssessors = [], isFetched: isAssessorsFetched } =
+    useGetCentreAssessors({ status: "all" });
   const { data: retainedRequests = [] } = useGetRetainedRequests();
   const { data: assessorSummary } = useGetCentreAssessorsSummary();
 
-  const totalAssessors = assessorSummary?.total ?? retainedRequests.length;
-  const activeAssessors =
-    assessorSummary?.active ??
-    retainedRequests.filter((r) => r.status === "approved").length;
-  const pendingAssessors =
-    assessorSummary?.pending ??
-    retainedRequests.filter((r) => r.status === "pending").length;
-  const inactiveAssessors =
-    assessorSummary?.inactive ??
-    retainedRequests.filter(
-      (r) => r.status === "rejected" || r.status === "revoked",
-    ).length;
+  const activeAndPendingAssessors = centreAssessors.filter(
+    (a) => a.status === "approved" || a.status === "pending",
+  );
+
+  const totalActiveAndPending = isAssessorsFetched
+    ? activeAndPendingAssessors.length
+    : assessorSummary
+      ? (assessorSummary.active ?? 0) + (assessorSummary.pending ?? 0)
+      : retainedRequests.filter(
+          (r) => r.status === "approved" || r.status === "pending",
+        ).length;
+
+  const totalIqam = activeAndPendingAssessors.filter((a) =>
+    isIqamQualification(a.qualifications),
+  ).length;
+
+  const totalQaa = activeAndPendingAssessors.filter((a) =>
+    isQaaQualification(a.qualifications),
+  ).length;
+
+  const pendingAssessors = isAssessorsFetched
+    ? centreAssessors.filter((a) => a.status === "pending").length
+    : (assessorSummary?.pending ??
+      retainedRequests.filter((r) => r.status === "pending").length);
 
   const stats = [
     {
       id: "total",
-      label: "Total Quality Assurance",
-      count: totalAssessors,
+      label: "Total Quality Assurers",
+      subLabel: "(Active & Pending)",
+      count: totalActiveAndPending,
+      unit: "assurers",
       status: "All",
       icon: <FiFlag className="w-5 h-5 text-white/90" />,
     },
     {
-      id: "active",
-      label: "Quality Assurance (Active)",
-      count: activeAssessors,
-      status: "Active",
-      icon: <FiCheckCircle className="w-5 h-5 text-white/90" />,
+      id: "iqam",
+      label: "Total IQAM",
+      subLabel: undefined,
+      count: totalIqam,
+      unit: "IQAM",
+      status: "IQAM",
+      icon: <FiShield className="w-5 h-5 text-white/90" />,
+    },
+    {
+      id: "qaa",
+      label: "Total QAA",
+      subLabel: undefined,
+      count: totalQaa,
+      unit: "QAA",
+      status: "QAA",
+      icon: <FiAward className="w-5 h-5 text-white/90" />,
     },
     {
       id: "pending",
-      label: "Pending Request",
+      label: "Pending",
+      subLabel: undefined,
       count: pendingAssessors,
+      unit: "pending",
       status: "Pending",
       icon: <FiClock className="w-5 h-5 text-white/90" />,
-    },
-    {
-      id: "inactive",
-      label: "Archived Assurers",
-      count: inactiveAssessors,
-      status: "Inactive",
-      icon: <FiSlash className="w-5 h-5 text-white/90" />,
     },
   ];
 
@@ -293,15 +329,25 @@ const AssessorsListHeader: React.FC<AssessorsListHeaderProps> = ({
               }`}
             >
               <div className="flex flex-col min-w-0 flex-1">
-                <span className="text-xs sm:text-sm lg:text-base font-medium text-white/80 leading-snug lg:truncate">
+                <span
+                  title={
+                    item.subLabel ? `${item.label} ${item.subLabel}` : item.label
+                  }
+                  className="text-xs sm:text-sm lg:text-base font-medium text-white/80 leading-snug"
+                >
                   {item.label}
+                  {item.subLabel ? (
+                    <span className="block text-[11px] sm:text-xs font-normal text-white/70">
+                      {item.subLabel}
+                    </span>
+                  ) : null}
                 </span>
                 <div className="flex flex-wrap items-baseline gap-x-1.5 mt-1">
                   <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
                     {item.count}
                   </span>
                   <span className="text-xs lg:text-sm font-normal text-white/90">
-                    requests
+                    {item.unit}
                   </span>
                 </div>
               </div>

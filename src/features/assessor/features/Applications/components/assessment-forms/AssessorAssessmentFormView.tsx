@@ -74,6 +74,7 @@ export const AssessorAssessmentFormView: React.FC<
   const { toast } = useToast();
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
+  const [wasUpdatingSubmit, setWasUpdatingSubmit] = useState(false);
   const [pendingFormData, setPendingFormData] = useState<Record<string, any> | null>(null);
   const [isLockedByCandidate, setIsLockedByCandidate] = useState(false);
   const [panelistTab, setPanelistTab] = useState<"my_record" | "lead_form">("my_record");
@@ -403,14 +404,46 @@ export const AssessorAssessmentFormView: React.FC<
     return "My record (not shared with the candidate)";
   }, [effectiveIsLead, panelistTab]);
 
+  const hasExistingEditableRecord = React.useMemo(() => {
+    if (effectiveIsLead) {
+      return Boolean(
+        matchedCanonicalForm &&
+          matchedCanonicalForm.data &&
+          Object.keys(matchedCanonicalForm.data).length > 0,
+      );
+    }
+    return Boolean(
+      myPanelistRecord &&
+        myPanelistRecord.data &&
+        Object.keys(myPanelistRecord.data).length > 0,
+    );
+  }, [effectiveIsLead, matchedCanonicalForm, myPanelistRecord]);
+
+  const formHydrationKey = React.useMemo(() => {
+    if (effectiveIsLead || panelistTab === "lead_form") {
+      return `${matchedCanonicalForm?.id || "empty"}-${
+        (matchedCanonicalForm?.data as any)?.submittedAt || ""
+      }-${matchedCanonicalForm?.status || ""}`;
+    }
+    return `${myPanelistRecord?.id || "empty"}-${
+      myPanelistRecord?.updatedAt || ""
+    }`;
+  }, [effectiveIsLead, panelistTab, matchedCanonicalForm, myPanelistRecord]);
+
   const submitLabel = React.useMemo(() => {
     if (effectiveIsLead) {
-      return updateFormMutation.isPending
-        ? "Submitting..."
+      if (updateFormMutation.isPending) {
+        return hasExistingEditableRecord ? "Updating..." : "Submitting...";
+      }
+      return hasExistingEditableRecord
+        ? "Update Official Form"
         : "Submit Official Form";
     }
-    return updateFormMutation.isPending ? "Saving..." : "Save My Record";
-  }, [effectiveIsLead, updateFormMutation.isPending]);
+    if (updateFormMutation.isPending) {
+      return hasExistingEditableRecord ? "Updating..." : "Saving...";
+    }
+    return hasExistingEditableRecord ? "Update My Record" : "Save My Record";
+  }, [effectiveIsLead, hasExistingEditableRecord, updateFormMutation.isPending]);
 
   const headerTabs = React.useMemo(() => {
     if (effectiveIsLead || !hasLeadFormAvailable) return null;
@@ -578,6 +611,8 @@ export const AssessorAssessmentFormView: React.FC<
         }
       }
 
+      setWasUpdatingSubmit(hasExistingEditableRecord);
+
       await updateFormMutation.mutateAsync({
         formType,
         data: payloadData,
@@ -731,7 +766,7 @@ export const AssessorAssessmentFormView: React.FC<
       default:
         return (
           <InterviewRecordForm
-            key={`interview_record-${panelistTab}`}
+            key={`interview_record-${panelistTab}-${formHydrationKey}`}
             candidateName={candidateName}
             onBack={onBack}
             onSubmit={handleRequestSubmit}
@@ -767,13 +802,31 @@ export const AssessorAssessmentFormView: React.FC<
         isOpen={isConfirmModalOpen}
         onClose={() => setIsConfirmModalOpen(false)}
         onConfirm={handleConfirmSubmit}
-        title={effectiveIsLead ? "Submit Official Form?" : "Save My Record?"}
+        title={
+          effectiveIsLead
+            ? hasExistingEditableRecord
+              ? "Update Official Form?"
+              : "Submit Official Form?"
+            : hasExistingEditableRecord
+              ? "Update My Record?"
+              : "Save My Record?"
+        }
         description={
           effectiveIsLead
-            ? "Confirm you want to submit this official form to the candidate."
-            : "Confirm you want to save your record. This record is private and not shared with the candidate."
+            ? hasExistingEditableRecord
+              ? "Confirm you want to update this official form."
+              : "Confirm you want to submit this official form to the candidate."
+            : hasExistingEditableRecord
+              ? "Confirm you want to update your saved private panelist record."
+              : "Confirm you want to save your record. This record is private and not shared with the candidate."
         }
-        confirmLabel={effectiveIsLead ? "Yes, Submit" : "Yes, Save"}
+        confirmLabel={
+          hasExistingEditableRecord
+            ? "Yes, Update"
+            : effectiveIsLead
+              ? "Yes, Submit"
+              : "Yes, Save"
+        }
       />
 
       <FormSubmittedSuccessModal
@@ -781,13 +834,21 @@ export const AssessorAssessmentFormView: React.FC<
         onClose={handleSuccessContinue}
         title={
           effectiveIsLead
-            ? "Form Submitted Successfully"
-            : "Record Saved Successfully"
+            ? wasUpdatingSubmit
+              ? "Form Updated Successfully"
+              : "Form Submitted Successfully"
+            : wasUpdatingSubmit
+              ? "Record Updated Successfully"
+              : "Record Saved Successfully"
         }
         description={
           effectiveIsLead
-            ? "You have successfully submitted the official assessment form."
-            : "You have successfully saved your private panelist record."
+            ? wasUpdatingSubmit
+              ? "You have successfully updated the official assessment form."
+              : "You have successfully submitted the official assessment form."
+            : wasUpdatingSubmit
+              ? "You have successfully updated your private panelist record."
+              : "You have successfully saved your private panelist record."
         }
       />
     </div>

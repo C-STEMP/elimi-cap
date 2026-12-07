@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { FiCheck, FiChevronLeft, FiLink } from "react-icons/fi";
+import { FiCheck, FiChevronLeft, FiChevronRight, FiLink } from "react-icons/fi";
 import { useToast } from "@/src/components/ui/toast";
 import { useCreateShareToken } from "@/src/features/shared/centre/hooks";
 
@@ -107,11 +107,11 @@ export const ApplicationsHeaderBreadcrumb: React.FC<Props> = ({
             <span onClick={onBackToList} className="hover:underline transition-colors text-white/80 cursor-pointer">
               Applications
             </span>
-            <span className="text-white/60">&gt;</span>
+            <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
             <span onClick={onBackFromUnit} className="hover:underline transition-colors text-white/80 cursor-pointer">
               {selectedCandidateName}
             </span>
-            <span className="text-white/60">&gt;</span>
+            <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
             <span className="font-semibold text-white wrap-break-word">{selectedUnitNumber}</span>
           </div>
         </div>
@@ -133,7 +133,7 @@ export const ApplicationsHeaderBreadcrumb: React.FC<Props> = ({
           <span onClick={onBackFromInterview} className="hover:underline transition-colors text-white/80 cursor-pointer">
             Applications
           </span>
-          <span className="text-white/60">&gt;</span>
+          <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
           <span className="font-semibold text-white wrap-break-word">{selectedInterviewTitle}</span>
         </div>
       </div>
@@ -154,7 +154,7 @@ export const ApplicationsHeaderBreadcrumb: React.FC<Props> = ({
           <span onClick={onBackFromInduction} className="hover:underline transition-colors text-white/80 cursor-pointer">
             Applications
           </span>
-          <span className="text-white/60">&gt;</span>
+          <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
           <span className="font-semibold text-white wrap-break-word">{selectedInductionTitle}</span>
         </div>
       </div>
@@ -174,11 +174,11 @@ export const ApplicationsHeaderBreadcrumb: React.FC<Props> = ({
         </button>
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs lg:text-sm text-white/90 font-normal mt-0.5">
           <span onClick={onBackToList} className="hover:underline transition-colors text-white/80 cursor-pointer">Applications</span>
-          <span className="text-white/60">&gt;</span>
+          <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
           <span onClick={onBackFromEvidenceVault} className="hover:underline transition-colors text-white/80 cursor-pointer">{selectedCandidateName}</span>
-          <span className="text-white/60">&gt;</span>
+          <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
           <span onClick={onBackFromSelfAssessment} className="hover:underline transition-colors text-white/80 cursor-pointer">Evidence Vault</span>
-          <span className="text-white/60">&gt;</span>
+          <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
           <span className="font-semibold text-white wrap-break-word">Self Assessment Form</span>
         </div>
       </div>
@@ -198,9 +198,9 @@ export const ApplicationsHeaderBreadcrumb: React.FC<Props> = ({
         </button>
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs lg:text-sm text-white/90 font-normal mt-0.5">
           <span onClick={onBackToList} className="hover:underline transition-colors text-white/80 cursor-pointer">Applications</span>
-          <span className="text-white/60">&gt;</span>
+          <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
           <span onClick={onBackFromEvidenceVault} className="hover:underline transition-colors text-white/80 cursor-pointer">{selectedCandidateName}</span>
-          <span className="text-white/60">&gt;</span>
+          <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
           <span className="font-semibold text-white wrap-break-word">Evidence Vault</span>
         </div>
       </div>
@@ -221,9 +221,9 @@ export const ApplicationsHeaderBreadcrumb: React.FC<Props> = ({
           </button>
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs lg:text-sm text-white/90 font-normal mt-0.5">
             <span onClick={onBackToList} className="hover:underline transition-colors text-white/80 cursor-pointer">Applications</span>
-            <span className="text-white/60">&gt;</span>
+            <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
             <span onClick={onBackFromCandidateForm} className="hover:underline transition-colors text-white/80 cursor-pointer">{selectedCandidateName}</span>
-            <span className="text-white/60">&gt;</span>
+            <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
             <span className="font-semibold text-white wrap-break-word">Application Form</span>
           </div>
         </div>
@@ -260,7 +260,7 @@ export const ApplicationsHeaderBreadcrumb: React.FC<Props> = ({
             </button>
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs lg:text-sm text-white/90 font-normal mt-0.5">
               <span onClick={onBackToList} className="hover:underline transition-colors text-white/80 cursor-pointer">{parentLabel}</span>
-              <span className="text-white/60">&gt;</span>
+              <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
               <span className="font-semibold text-white wrap-break-word">{displayName}</span>
             </div>
           </div>

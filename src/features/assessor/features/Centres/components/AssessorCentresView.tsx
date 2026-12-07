@@ -177,7 +177,7 @@ export const AssessorCentresView: React.FC<AssessorCentresViewProps> = ({
                   <td className="p-3.5">
                     <div className="flex flex-col gap-1">
                       <span
-                        className={`inline-flex w-fit items-center px-3 py-1 rounded-full text-xs font-semibold ${
+                        className={`inline-flex w-fit items-center px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${
                           c.status === "Active"
                             ? "bg-emerald-100 text-emerald-700"
                             : c.status === "Pending"

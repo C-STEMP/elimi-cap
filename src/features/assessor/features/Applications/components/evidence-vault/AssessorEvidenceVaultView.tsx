@@ -1,6 +1,7 @@
 "use client";
 
 import { useToast } from "@/src/components/ui/toast";
+import { usePanelMemberMatch } from "@/src/features/assessor/hooks";
 import { StaffFacilitatorCard } from "@/src/features/shared/applications/components/StaffFacilitatorCard";
 import {
   useGetApplicationById,
@@ -68,6 +69,7 @@ interface AssessorEvidenceVaultViewProps {
   onResetTriggerMarkComplete?: () => void;
   isStageAlreadyComplete?: boolean;
   isLeadPanelist?: boolean;
+  isUserIv?: boolean;
 }
 
 export const AssessorEvidenceVaultView: React.FC<
@@ -84,8 +86,10 @@ export const AssessorEvidenceVaultView: React.FC<
   onResetTriggerMarkComplete,
   isStageAlreadyComplete = false,
   isLeadPanelist,
+  isUserIv = false,
 }) => {
   const { toast } = useToast();
+  const isMemberMatch = usePanelMemberMatch();
 
   const { data: appDetail } = useGetApplicationById(applicationId || "");
   const { data: remoteEvidence, isLoading: isLoadingEvidence } =
@@ -109,6 +113,25 @@ export const AssessorEvidenceVaultView: React.FC<
   const [evidenceItems, setEvidenceItems] = useState<EvidenceItem[]>([]);
   const [previewItem, setPreviewItem] = useState<EvidenceRecord | null>(null);
   const [openIqamTool, setOpenIqamTool] = useState<IqamToolId | null>(null);
+
+  const isIqamViewer = React.useMemo(() => {
+    if (isUserIv) return true;
+    const assignedIv = appDetail?.internalVerifier;
+    if (!assignedIv) return false;
+    const rawIv = assignedIv as {
+      assessorId?: string;
+      id?: string;
+      userId?: string;
+      name?: string;
+    };
+    return isMemberMatch({
+      assessorId: rawIv.assessorId || rawIv.id || rawIv.userId,
+      name: rawIv.name,
+    });
+  }, [isUserIv, appDetail?.internalVerifier, isMemberMatch]);
+
+  // IQAM tools CON/05 & CON/06 are NSQ-only in CAP API (`iqamForms` is null on RPL).
+  const canShowIqamForms = isIqamViewer && appDetail?.type === "NSQ";
 
   const iqamCard = (toolId: IqamToolId, key: IqamFormSummaryItem["key"]) => {
     const isSubmitted = Boolean(
@@ -282,15 +305,7 @@ export const AssessorEvidenceVaultView: React.FC<
           it.id === item.id ? { ...it, status: "Approved", feedback: [] } : it,
         ),
       );
-      if (previewItem && previewItem.id === item.id) {
-        setPreviewItem({
-          ...previewItem,
-          status: "Approved",
-          statusBg: "bg-[#D1FAE5]",
-          statusText: "text-[#047857]",
-          issues: [],
-        });
-      }
+      setPreviewItem(null);
       toast({
         type: "success",
         title: "Evidence Approved",
@@ -473,8 +488,12 @@ export const AssessorEvidenceVaultView: React.FC<
                 isLoading={isLoadingEvidence}
               />
             }
-            extraReportCards={iqamCard("CON/05/IQAM", "assessor_outcomes")}
-            verificationReportCard={iqamCard("CON/06/IQAM", "final_portfolio")}
+            extraReportCards={
+              canShowIqamForms ? iqamCard("CON/05/IQAM", "assessor_outcomes") : undefined
+            }
+            verificationReportCard={
+              canShowIqamForms ? iqamCard("CON/06/IQAM", "final_portfolio") : undefined
+            }
           />
         </div>
 
@@ -494,6 +513,7 @@ export const AssessorEvidenceVaultView: React.FC<
       </div>
 
       <PreviewEvidenceModal
+        key={previewItem?.id || "closed"}
         item={previewItem}
         applicationId={applicationId}
         onClose={() => setPreviewItem(null)}
@@ -515,7 +535,7 @@ export const AssessorEvidenceVaultView: React.FC<
         onClose={handleFolderCompleteFinished}
       />
 
-      {openIqamTool && (
+      {canShowIqamForms && openIqamTool && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs select-text" onClick={(e) => { if (e.target === e.currentTarget) setOpenIqamTool(null); }}>
           <div className="bg-white rounded-3xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-gray-100">
             <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between bg-[#F8F9FA] shrink-0">

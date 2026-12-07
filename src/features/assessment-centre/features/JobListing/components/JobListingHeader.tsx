@@ -10,6 +10,7 @@ import {
   FiClipboard,
   FiBriefcase,
   FiArchive,
+  FiChevronRight,
 } from "react-icons/fi";
 import { Button } from "@/src/components/ui/button";
 import {
@@ -117,14 +118,14 @@ const ApplicantDetailHeader: React.FC<ApplicantDetailHeaderProps> = ({
         >
           Requests
         </span>
-        <span>&gt;</span>
+        <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
         <span
           onClick={onBack}
           className="hover:underline cursor-pointer"
         >
           Quality Assurer
         </span>
-        <span>&gt;</span>
+        <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
         <span className="font-semibold text-white">{applicantName}</span>
       </div>
     </div>
@@ -168,7 +169,7 @@ const JobDetailHeader: React.FC<JobDetailHeaderProps> = ({
             >
               Requests
             </span>
-            <span>&gt;</span>
+            <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
             <span className="font-semibold text-white">Quality Assurer</span>
           </div>
         </div>

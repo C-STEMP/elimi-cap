@@ -212,9 +212,9 @@ export const SamplingPlanView: React.FC<SamplingPlanViewProps> = ({
                           />
                         </td>
                       ))}
-                      <td className="p-3.5 text-right">
+                      <td className="p-3.5 text-right whitespace-nowrap">
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          className={`inline-block whitespace-nowrap text-[10px] font-bold px-2 py-0.5 rounded-full ${
                             row.status === "submitted"
                               ? "bg-emerald-50 text-emerald-700"
                               : "bg-amber-50 text-amber-700"

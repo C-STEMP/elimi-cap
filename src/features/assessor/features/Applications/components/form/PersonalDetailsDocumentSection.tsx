@@ -6,6 +6,7 @@ import { FiCheck, FiUpload } from "react-icons/fi";
 import { ASSETS_URL } from "@/src/assets";
 import { Avatar } from "@/src/components/ui/avatar";
 import type { ApplicationDetail } from "@/src/features/shared/applications/api";
+import { formatPhoneNumber } from "@/src/lib/utils/phone";
 
 interface PersonalDetailsDocumentSectionProps {
   candidateName: string;
@@ -31,9 +32,7 @@ export const PersonalDetailsDocumentSection: React.FC<
   const address = rAddr
     ? [rAddr.address, rAddr.state, rAddr.country].filter(Boolean).join(", ")
     : "—";
-  const phone = cInfo?.phoneNumber?.number
-    ? `${cInfo.phoneNumber.countryCode || "+234"} ${cInfo.phoneNumber.number}`
-    : "—";
+  const phone = formatPhoneNumber(cInfo?.phoneNumber) || "—";
   const email = cInfo?.emailAddress || "—";
   const qualTitle = applicationDetail?.trade?.name || trade || "—";
 

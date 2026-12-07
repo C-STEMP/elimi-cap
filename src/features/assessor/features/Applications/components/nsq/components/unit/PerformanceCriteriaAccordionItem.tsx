@@ -2,6 +2,7 @@
 
 import React from "react";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
+import { cleanPerformanceCriteriaText } from "@/src/lib/utils/criteriaText";
 import {
   UnitEvidenceItemCard,
   type UnitEvidenceRecord,
@@ -47,7 +48,7 @@ export const PerformanceCriteriaAccordionItem: React.FC<
             {criterion.code}
           </span>
           <span className="text-xs font-semibold text-neutral-primary truncate">
-            {criterion.description}
+            {cleanPerformanceCriteriaText(criterion.description)}
           </span>
           {criterion.hasReupload && (
             <span className="px-2 py-0.5 bg-[#EFF6FF] text-[#1D4ED8] font-bold text-[10px] rounded-md border border-blue-200 shrink-0">

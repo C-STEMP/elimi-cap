@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { FiChevronRight } from "react-icons/fi";
 import { useGetRetainedRequestDetail } from "@/src/features/shared/centre/hooks";
 
 interface AssessorRequestHeaderProps {
@@ -41,9 +42,9 @@ export const AssessorRequestHeader: React.FC<AssessorRequestHeaderProps> = ({
           >
             Requests
           </span>
-          <span>&gt;</span>
+          <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
           <span>Quality Assurer</span>
-          <span>&gt;</span>
+          <FiChevronRight className="w-3.5 h-3.5 text-white/60 shrink-0" aria-hidden="true" />
           <span className="font-semibold text-white">{assessorName}</span>
         </div>
       </div>

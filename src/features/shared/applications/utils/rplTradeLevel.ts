@@ -9,6 +9,70 @@ export interface ResolvedTradeLevel {
 }
 
 /**
+ * Extracts a formatted qualification level label (e.g. "Level 2") from an
+ * application list or detail object without fabricating a fallback default.
+ * Returns `null` when no level metadata is present on the record.
+ */
+export function getApplicationLevelLabel(application: unknown): string | null {
+  if (!application || typeof application !== "object") return null;
+  const appAny = application as Record<string, unknown>;
+
+  const formatNum = (val: unknown): string | null => {
+    if (typeof val === "number" && !isNaN(val) && val > 0) {
+      return `Level ${val}`;
+    }
+    if (typeof val === "string") {
+      const match = val.match(/\d+/);
+      if (match) {
+        const parsed = parseInt(match[0], 10);
+        if (!isNaN(parsed) && parsed > 0) return `Level ${parsed}`;
+      }
+    }
+    return null;
+  };
+
+  // 1. Explicit qualificationLevel object or scalar
+  const qlObj = appAny.qualificationLevel;
+  if (qlObj !== undefined && qlObj !== null) {
+    if (typeof qlObj === "object") {
+      const qlRecord = qlObj as Record<string, unknown>;
+      const fromObj = formatNum(qlRecord.level ?? qlRecord.name);
+      if (fromObj) return fromObj;
+    } else {
+      const fromScalar = formatNum(qlObj);
+      if (fromScalar) return fromScalar;
+    }
+  }
+
+  // 2. wishedQualificationLevel (top-level or nested under nsq)
+  const nsqRecord =
+    appAny.nsq && typeof appAny.nsq === "object"
+      ? (appAny.nsq as Record<string, unknown>)
+      : null;
+  const wished =
+    appAny.wishedQualificationLevel ?? nsqRecord?.wishedQualificationLevel;
+  if (wished && typeof wished === "object") {
+    const wishedRecord = wished as Record<string, unknown>;
+    const fromWished = formatNum(wishedRecord.level ?? wishedRecord.name);
+    if (fromWished) return fromWished;
+  }
+
+  // 3. Direct level / tradeLevel / nsqfLevel fields
+  const direct = appAny.tradeLevel ?? appAny.nsqfLevel ?? appAny.level;
+  const fromDirect = formatNum(direct);
+  if (fromDirect) return fromDirect;
+
+  // 4. First NSQ unit's qualificationLevel if present
+  if (Array.isArray(nsqRecord?.units) && nsqRecord.units.length > 0) {
+    const firstUnit = nsqRecord.units[0] as Record<string, unknown> | undefined;
+    const fromUnit = formatNum(firstUnit?.qualificationLevel);
+    if (fromUnit) return fromUnit;
+  }
+
+  return null;
+}
+
+/**
  * Resolves the trade level that an RPL candidate is applying for.
  *
  * Checks in order:

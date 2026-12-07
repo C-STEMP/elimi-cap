@@ -1,4 +1,4 @@
-import { capFetch } from "@/src/lib/api/cap";
+import { capFetch, capFetchAll } from "@/src/lib/api/cap";
 import type { PaginationMeta } from "@/src/features/shared/centre/api";
 import type {
   IqamCentreItem,
@@ -30,11 +30,17 @@ export async function getIqamCentresApi(params?: {
   cursor?: string;
   limit?: number;
 }): Promise<IqamCentreItem[]> {
-  const res = await capFetch<IqamCentreItem[] | { data: IqamCentreItem[]; meta?: PaginationMeta }>(
+  if (params?.cursor) {
+    const res = await capFetch<IqamCentreItem[] | { data: IqamCentreItem[]; meta?: PaginationMeta }>(
+      "/assessor/iqam/centres",
+      { method: "GET", params: params as Record<string, unknown> },
+    );
+    return unwrapList(res);
+  }
+  return capFetchAll<IqamCentreItem>(
     "/assessor/iqam/centres",
-    { method: "GET", params: params as Record<string, unknown> },
+    params as Record<string, unknown>,
   );
-  return unwrapList(res);
 }
 
 export async function getIqamCentreApi(centreId: string): Promise<IqamCentreItem> {
@@ -49,13 +55,19 @@ export async function getIqamAllocationsApi(
   centreId: string,
   params?: { cursor?: string; limit?: number },
 ): Promise<IqamAllocationItem[]> {
-  const res = await capFetch<
-    IqamAllocationItem[] | { data: IqamAllocationItem[]; meta?: PaginationMeta }
-  >(`/assessor/iqam/centres/${centreId}/allocations`, {
-    method: "GET",
-    params: params as Record<string, unknown>,
-  });
-  return unwrapList(res);
+  if (params?.cursor) {
+    const res = await capFetch<
+      IqamAllocationItem[] | { data: IqamAllocationItem[]; meta?: PaginationMeta }
+    >(`/assessor/iqam/centres/${centreId}/allocations`, {
+      method: "GET",
+      params: params as Record<string, unknown>,
+    });
+    return unwrapList(res);
+  }
+  return capFetchAll<IqamAllocationItem>(
+    `/assessor/iqam/centres/${centreId}/allocations`,
+    params as Record<string, unknown>,
+  );
 }
 
 // ─── CON/02 — Sampling Plan ───────────────────────────────────────────────

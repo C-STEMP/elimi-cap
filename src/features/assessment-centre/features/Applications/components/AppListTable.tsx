@@ -13,6 +13,7 @@ interface AppRow {
   assessorName?: string;
   internalVerifierName?: string;
   trade: string;
+  level?: string | null;
   assessmentType: string;
   status: string;
   evidenceSummary?: { approved: number; total: number } | null;
@@ -125,6 +126,9 @@ export const AppListTable: React.FC<Props> = ({
                     </span>
                     <span className="text-xs text-gray-500">Trade: {app.trade}</span>
                     <span className="text-xs text-gray-500">
+                      Level: {app.level || "—"}
+                    </span>
+                    <span className="text-xs text-gray-500">
                       Type: {app.assessmentType}
                     </span>
                     <div className="flex items-center gap-1.5 text-xs text-gray-500">
@@ -162,6 +166,7 @@ export const AppListTable: React.FC<Props> = ({
     "Candidate Name",
     "Assessor",
     "Trade",
+    "Level",
     "Assessment Type",
     "Evidences",
     "Status",
@@ -197,7 +202,7 @@ export const AppListTable: React.FC<Props> = ({
             {isLoading
               ? Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i} className="animate-pulse">
-                    {Array.from({ length: 9 }).map((__, j) => (
+                    {Array.from({ length: 10 }).map((__, j) => (
                       <td key={j} className="p-4">
                         <div className="h-3.5 bg-gray-200 rounded w-24" />
                       </td>
@@ -237,13 +242,16 @@ export const AppListTable: React.FC<Props> = ({
                     <td className="p-4 text-gray-600">
                       {app.trade && app.trade !== "—" ? app.trade : "-"}
                     </td>
+                    <td className="p-4 text-gray-600 whitespace-nowrap">
+                      {app.level || "—"}
+                    </td>
                     <td className="p-4 text-gray-600">{app.assessmentType}</td>
                     <td className="p-4">
                       {renderEvidenceSummaryBadge(app.evidenceSummary)}
                     </td>
-                    <td className="p-4">
+                    <td className="p-4 whitespace-nowrap">
                       <span
-                        className={`text-xs font-semibold px-3 py-1 rounded-full ${getStatusBadgeClass(
+                        className={`inline-block whitespace-nowrap text-xs font-semibold px-3 py-1 rounded-full ${getStatusBadgeClass(
                           app.status,
                         )}`}
                       >
@@ -267,7 +275,7 @@ export const AppListTable: React.FC<Props> = ({
                 ))
               : (
                 <tr>
-                  <td colSpan={9} className="p-8 text-center text-gray-400">
+                  <td colSpan={10} className="p-8 text-center text-gray-400">
                     No applications found.
                   </td>
                 </tr>

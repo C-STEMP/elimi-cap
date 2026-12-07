@@ -4,6 +4,7 @@ import { useState, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/src/components/ui/toast";
 import { reviewApplicationApi } from "@/src/features/shared/applications/api";
+import { isDraftApplication } from "@/src/features/shared/applications/utils/applicationStatusDisplay";
 import {
   APPLICATION_QUERY_KEYS,
   APPLICATION_DETAIL_REFRESH_INTERVAL_MS,
@@ -86,8 +87,13 @@ export function useApplicationsViewState(
   const [selectedInductionIds, setSelectedInductionIds] = useState<string[]>([]);
   const [selectedPanelIds, setSelectedPanelIds] = useState<string[]>([]);
   const [viewingInterview, setViewingInterview] = useState<InterviewRowData | null>(null);
+  const [editingInterview, setEditingInterview] = useState<InterviewRowData | null>(null);
   const [viewingInduction, setViewingInduction] = useState<InductionRowData | null>(null);
   const [viewingPanel, setViewingPanel] = useState<PanelRowData | null>(null);
+  const [editingPanel, setEditingPanel] = useState<PanelRowData | null>(null);
+  const [isDeletePanelModalOpen, setIsDeletePanelModalOpen] = useState(false);
+  const [panelToDelete, setPanelToDelete] = useState<PanelRowData | null>(null);
+  const [isDeletingPanels, setIsDeletingPanels] = useState(false);
   const [isDeleteInductionModalOpen, setIsDeleteInductionModalOpen] = useState(false);
   const [inductionToDelete, setInductionToDelete] = useState<InductionRowData | null>(null);
   const [isDeletingInductions, setIsDeletingInductions] = useState(false);
@@ -176,7 +182,7 @@ export function useApplicationsViewState(
   const applicationsList = useMemo(
     () =>
       (remoteApps ?? [])
-        .filter((app) => app.status !== "draft")
+        .filter((app) => !isDraftApplication(app))
         .map((app) => {
           if (optimisticCertifiedIds.has(app.id)) {
             return mapApplicationItem({
@@ -251,6 +257,16 @@ export function useApplicationsViewState(
 
   const toggleSelectInterviewRow = (id: string) =>
     setSelectedInterviewIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
+
+  const handleEditSelectedInterview = () => {
+    if (selectedInterviewIds.length !== 1) return;
+    const match = filteredInterviews.find(
+      (i) => i.id === selectedInterviewIds[0],
+    );
+    if (match) {
+      setEditingInterview(match);
+    }
+  };
 
   const handleDeleteSelectedInterviews = async () => {
     if (selectedInterviewIds.length === 0) {
@@ -357,18 +373,56 @@ export function useApplicationsViewState(
   const toggleSelectPanelRow = (id: string) =>
     setSelectedPanelIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
 
-  const handleDeleteSelectedPanels = async () => {
+  const handleEditSelectedPanel = () => {
+    if (selectedPanelIds.length !== 1) return;
+    const match = filteredPanels.find((p) => p.id === selectedPanelIds[0]);
+    if (match) setEditingPanel(match);
+  };
+
+  const handleRequestDeleteSelectedPanels = () => {
     if (selectedPanelIds.length === 0) {
       toast({ type: "info", title: "No Panels Selected", description: "Please select panel rows to delete." });
       return;
     }
-    try {
-      await Promise.all(selectedPanelIds.map((id) => deletePanelMutation.mutateAsync(id)));
-      setSelectedPanelIds([]);
-      toast({ type: "success", title: "Deleted", description: "Selected panels have been removed." });
-    } catch (err: any) {
-      toast({ type: "error", title: "Delete Failed", description: err?.message || "Failed to delete selected panels." });
+    setPanelToDelete(null);
+    setIsDeletePanelModalOpen(true);
+  };
+
+  const handleRequestDeleteSinglePanel = (panel: PanelRowData) => {
+    setPanelToDelete(panel);
+    setIsDeletePanelModalOpen(true);
+  };
+
+  const handleConfirmDeletePanels = async () => {
+    const idsToDelete = panelToDelete ? [panelToDelete.id] : selectedPanelIds;
+    if (idsToDelete.length === 0) {
+      setIsDeletePanelModalOpen(false);
+      return;
     }
+    setIsDeletingPanels(true);
+    try {
+      await Promise.all(idsToDelete.map((id) => deletePanelMutation.mutateAsync(id)));
+      if (panelToDelete) {
+        setSelectedPanelIds((prev) => prev.filter((id) => id !== panelToDelete.id));
+        if (viewingPanel?.id === panelToDelete.id) {
+          setViewingPanel(null);
+        }
+      } else {
+        setSelectedPanelIds([]);
+      }
+      setIsDeletePanelModalOpen(false);
+      setPanelToDelete(null);
+    } catch {
+      // handled by mutation toast
+    } finally {
+      setIsDeletingPanels(false);
+    }
+  };
+
+  const handleCancelDeletePanels = () => {
+    if (isDeletingPanels) return;
+    setIsDeletePanelModalOpen(false);
+    setPanelToDelete(null);
   };
 
   const handleNotifyAwardingBody = () => {
@@ -594,8 +648,12 @@ export function useApplicationsViewState(
     isFilterModalOpen, setIsFilterModalOpen,
     selectedIds, selectedInterviewIds, selectedInductionIds, selectedPanelIds,
     viewingInterview, setViewingInterview,
+    editingInterview, setEditingInterview,
+    handleEditSelectedInterview,
     viewingInduction, setViewingInduction,
     viewingPanel, setViewingPanel,
+    editingPanel, setEditingPanel,
+    handleEditSelectedPanel,
     filteredInterviews, filteredInductions, filteredPanels, filteredApplications,
     toggleSelectAll, toggleSelectRow,
     toggleSelectAllInterviews, toggleSelectInterviewRow,
@@ -610,7 +668,13 @@ export function useApplicationsViewState(
     setIsDeleteInductionModalOpen,
     inductionToDelete,
     isDeletingInductions,
-    handleDeleteSelectedPanels,
+    handleDeleteSelectedPanels: handleRequestDeleteSelectedPanels,
+    handleRequestDeleteSinglePanel,
+    handleConfirmDeletePanels,
+    handleCancelDeletePanels,
+    isDeletePanelModalOpen,
+    panelToDelete,
+    isDeletingPanels,
     handleNotifyAwardingBody,
     handleBulkCertify,
     isBulkCertifying: bulkCertifyMutation.isPending,

@@ -17,6 +17,7 @@ import { useGetAllTrades } from "@/src/features/shared/reference/hooks";
 import { Select } from "@/src/components/ui/select";
 import { useToast } from "@/src/components/ui/toast";
 import { ConfirmDeleteInductionModal } from "./ConfirmDeleteInductionModal";
+import { formatEventLocation } from "@/src/lib/utils/address";
 
 interface Props {
   induction: InductionRowData;
@@ -53,7 +54,9 @@ export const InductionDetailView: React.FC<Props> = ({
   const effectiveTitle =
     inductionDetail?.title || inductionDetail?.name || induction.title;
   const effectiveLink = inductionDetail?.link || induction.link;
-  const effectiveLocation = inductionDetail?.location || induction.location;
+  const effectiveLocation = formatEventLocation(
+    inductionDetail?.location || induction.location,
+  );
 
   const isVirtual =
     effectiveMode?.toLowerCase() === "virtual" ||

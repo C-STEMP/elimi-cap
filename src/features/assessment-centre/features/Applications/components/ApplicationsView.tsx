@@ -10,8 +10,11 @@ import { InductionListTable } from "./InductionListTable";
 import { PanelListTable } from "./PanelListTable";
 import { FilterModal } from "./FilterModal";
 import { ViewInterviewDetailModal, type InterviewRowData } from "./ViewInterviewDetailModal";
+import { EditInterviewModal } from "./EditInterviewModal";
 import { ViewInductionDetailModal, type InductionRowData } from "./ViewInductionDetailModal";
 import { ViewPanelDetailModal } from "./ViewPanelDetailModal";
+import { EditPanelModal } from "./EditPanelModal";
+import { ConfirmDeletePanelModal } from "./ConfirmDeletePanelModal";
 import { ConfirmDeleteInductionModal } from "./ConfirmDeleteInductionModal";
 import { ConfirmApprovePendingModal } from "./ConfirmApprovePendingModal";
 import { FiCheckCircle } from "react-icons/fi";
@@ -100,10 +103,12 @@ export const ApplicationsView: React.FC<ApplicationsViewProps> = ({
         onViewModeChange={state.setViewMode}
         selectedInterviewIds={state.selectedInterviewIds}
         filteredInterviewsLength={state.filteredInterviews.length}
+        onEditInterview={state.handleEditSelectedInterview}
         onDeleteInterviews={state.handleDeleteSelectedInterviews}
         selectedInductionIds={state.selectedInductionIds}
         onDeleteInductions={state.handleDeleteSelectedInductions}
         selectedPanelIds={state.selectedPanelIds}
+        onEditPanel={state.handleEditSelectedPanel}
         onDeletePanels={state.handleDeleteSelectedPanels}
         onSelectAll={state.toggleSelectAll}
         selectedCount={state.selectedIds.length}
@@ -128,6 +133,7 @@ export const ApplicationsView: React.FC<ApplicationsViewProps> = ({
           onToggleSelect={state.toggleSelectInterviewRow}
           onSelectInterview={onSelectInterview}
           onSetViewing={state.setViewingInterview}
+          onEditInterview={state.setEditingInterview}
         />
       ) : state.activeFilterTab === "Induction" ? (
         <InductionListTable
@@ -150,6 +156,8 @@ export const ApplicationsView: React.FC<ApplicationsViewProps> = ({
           onToggleSelectAll={state.toggleSelectAllPanels}
           onToggleSelect={state.toggleSelectPanelRow}
           onSetViewing={state.setViewingPanel}
+          onEditPanel={state.setEditingPanel}
+          onDeletePanel={state.handleRequestDeleteSinglePanel}
         />
       ) : (
         <AppListTable
@@ -172,6 +180,12 @@ export const ApplicationsView: React.FC<ApplicationsViewProps> = ({
         isOpen={Boolean(state.viewingInterview)}
         interview={state.viewingInterview}
         onClose={() => state.setViewingInterview(null)}
+        onEdit={(item) => state.setEditingInterview(item)}
+      />
+      <EditInterviewModal
+        isOpen={Boolean(state.editingInterview)}
+        interview={state.editingInterview}
+        onClose={() => state.setEditingInterview(null)}
       />
       <ViewInductionDetailModal
         isOpen={Boolean(state.viewingInduction)}
@@ -183,6 +197,28 @@ export const ApplicationsView: React.FC<ApplicationsViewProps> = ({
         isOpen={Boolean(state.viewingPanel)}
         panel={state.viewingPanel}
         onClose={() => state.setViewingPanel(null)}
+        onEdit={(item) => state.setEditingPanel(item)}
+        onDelete={state.handleRequestDeleteSinglePanel}
+      />
+      <EditPanelModal
+        isOpen={Boolean(state.editingPanel)}
+        panel={state.editingPanel}
+        onClose={() => state.setEditingPanel(null)}
+      />
+      <ConfirmDeletePanelModal
+        isOpen={state.isDeletePanelModalOpen}
+        isSubmitting={state.isDeletingPanels}
+        count={state.panelToDelete ? 1 : state.selectedPanelIds.length}
+        panelName={
+          state.panelToDelete?.name ||
+          (state.selectedPanelIds.length === 1
+            ? state.filteredPanels.find(
+                (p) => p.id === state.selectedPanelIds[0],
+              )?.name
+            : undefined)
+        }
+        onConfirm={state.handleConfirmDeletePanels}
+        onCancel={state.handleCancelDeletePanels}
       />
       <ConfirmDeleteInductionModal
         isOpen={state.isDeleteInductionModalOpen}
